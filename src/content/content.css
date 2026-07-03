@@ -1,0 +1,142 @@
+#writemate-ai-button,
+#writemate-action-menu,
+#writemate-dialog {
+  position: fixed;
+  box-sizing: border-box;
+  z-index: 2147483647;
+  font: 600 12px/1 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+#writemate-ai-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 58px;
+  min-height: 32px;
+  border: 0;
+  border-radius: 999px;
+  background: #2563eb;
+  color: #fff;
+  padding: 7px 9px;
+  box-shadow: 0 8px 24px rgb(0 0 0 / 22%);
+  cursor: pointer;
+  transition: transform 160ms ease, background 160ms ease, opacity 160ms ease;
+}
+
+#writemate-ai-button:hover {
+  background: #1d4ed8;
+}
+
+#writemate-ai-button[data-state="loading"] {
+  cursor: wait;
+  opacity: 0.86;
+}
+
+#writemate-ai-button[data-state="success"] {
+  background: #16a34a;
+  animation: writemate-success-pop 420ms ease;
+}
+
+#writemate-ai-button[data-state="error"] {
+  background: #dc2626;
+  max-width: min(220px, calc(100vw - 24px));
+}
+
+.writemate-sparkle {
+  font-size: 15px;
+}
+
+.writemate-logo {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+  object-fit: cover;
+}
+
+.writemate-label {
+  white-space: nowrap;
+}
+
+.writemate-arrow {
+  border-left: 1px solid rgb(255 255 255 / 28%);
+  padding-left: 5px;
+}
+
+#writemate-action-menu,
+#writemate-dialog {
+  width: min(220px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow-y: auto;
+  border: 1px solid rgb(148 163 184 / 35%);
+  border-radius: 14px;
+  background: Canvas;
+  color: CanvasText;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 24%);
+  padding: 6px;
+}
+
+#writemate-action-menu button,
+#writemate-dialog button,
+#writemate-dialog input,
+#writemate-dialog select {
+  box-sizing: border-box;
+  width: 100%;
+  border: 1px solid rgb(148 163 184 / 45%);
+  border-radius: 10px;
+  background: ButtonFace;
+  color: ButtonText;
+  font: inherit;
+  padding: 8px 10px;
+}
+
+#writemate-action-menu button {
+  text-align: left;
+  cursor: pointer;
+  margin: 2px 0;
+}
+
+#writemate-action-menu button:hover {
+  background: color-mix(in srgb, Highlight 15%, ButtonFace);
+}
+
+#writemate-dialog {
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  width: min(280px, calc(100vw - 24px));
+}
+
+#writemate-dialog label {
+  display: grid;
+  gap: 7px;
+}
+
+#writemate-dialog input,
+#writemate-dialog select {
+  background: Field;
+  color: FieldText;
+}
+
+.writemate-dialog-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.writemate-dialog-actions button:first-child {
+  background: #2563eb !important;
+  border-color: #2563eb !important;
+  color: #fff !important;
+}
+
+@keyframes writemate-success-pop {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+  100% { transform: scale(1); }
+}
+
+@media (prefers-color-scheme: dark) {
+  #writemate-ai-button {
+    background: #3b82f6;
+  }
+}

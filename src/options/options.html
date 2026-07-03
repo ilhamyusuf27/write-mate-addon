@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>WriteMate Settings</title>
+    <link rel="stylesheet" href="options.css">
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>WriteMate Settings</h1>
+        <p>Configure one-click writing correction and AI providers.</p>
+      </header>
+
+      <form id="settings-form">
+        <section>
+          <h2>General</h2>
+          <label><input id="enabled" type="checkbox"> Enable extension</label>
+          <label><input id="dark-mode" type="checkbox"> Dark mode</label>
+          <label><input id="show-floating-button" type="checkbox"> Show floating button</label>
+          <label>
+            Button position
+            <select id="button-position">
+              <option value="right">Right</option>
+              <option value="left">Left</option>
+            </select>
+          </label>
+        </section>
+
+        <section>
+          <h2>Provider</h2>
+          <label>
+            Provider
+            <select id="provider">
+              <option value="openrouter">OpenRouter</option>
+              <option value="openai">OpenAI</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>OpenRouter</legend>
+            <label>API Key<input id="openrouter-token" type="password" autocomplete="off" placeholder="sk-or-v1-xxxxxxxxxxxxxxxx"></label>
+            <label>Base URL<input id="openrouter-base-url" type="url" placeholder="https://openrouter.ai/api/v1"></label>
+            <label>Model<input id="openrouter-model" type="text" placeholder="openai/gpt-5-mini"></label>
+          </fieldset>
+          <fieldset>
+            <legend>OpenAI</legend>
+            <label>API Key<input id="openai-token" type="password" autocomplete="off" placeholder="sk-..."></label>
+            <label>Model<input id="openai-model" type="text" placeholder="gpt-4.1-mini"></label>
+          </fieldset>
+        </section>
+
+        <section>
+          <h2>Prompt Settings</h2>
+          <label>
+            Default action
+            <select id="default-action">
+              <option value="grammar">Grammar</option>
+              <option value="improve">Improve</option>
+              <option value="professional">Professional</option>
+            </select>
+          </label>
+          <label>
+            Default translation language
+            <select id="default-translation-language"></select>
+          </label>
+        </section>
+
+        <section>
+          <h2>Ignored Websites</h2>
+          <label>
+            Add website
+            <textarea id="ignored-websites" rows="4" placeholder="example.com&#10;mail.example.com"></textarea>
+          </label>
+        </section>
+
+        <section>
+          <h2>Keyboard Shortcut</h2>
+          <p><kbd>Alt</kbd> + <kbd>Enter</kbd></p>
+        </section>
+
+        <section class="future">
+          <h2>Future</h2>
+          <p>Sync settings</p>
+        </section>
+
+        <button type="submit">Save settings</button>
+        <p id="status" role="status"></p>
+      </form>
+    </main>
+    <script type="module" src="../settings/OptionsPage.js"></script>
+  </body>
+</html>

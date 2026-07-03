@@ -1,0 +1,20 @@
+import { readFile } from 'node:fs/promises';
+import assert from 'node:assert/strict';
+
+const manifest = JSON.parse(await readFile(new URL('../manifest.json', import.meta.url), 'utf8'));
+
+assert.equal(manifest.manifest_version, 3, 'manifest_version must be 3');
+assert.equal(manifest.name, 'WriteMate', 'extension name must be WriteMate');
+assert.ok(manifest.permissions.includes('storage'), 'storage permission is required');
+assert.ok(manifest.permissions.includes('activeTab'), 'activeTab permission is required');
+assert.ok(manifest.permissions.includes('scripting'), 'scripting permission is required');
+assert.ok(manifest.content_scripts?.[0]?.matches?.includes('<all_urls>'), 'content script must run on web pages');
+assert.ok(manifest.options_ui?.page, 'settings/options page is required');
+assert.equal(manifest.icons?.['48'], 'icons/logo.png', 'extension icon must use logo.png');
+assert.equal(manifest.action?.default_icon?.['48'], 'icons/logo.png', 'toolbar icon must use logo.png');
+assert.ok(
+  manifest.web_accessible_resources?.some((entry) => entry.resources.includes('src/shared/prompts.js')),
+  'shared prompt module must be web accessible for content imports'
+);
+
+console.log('manifest ok');

@@ -1,0 +1,73 @@
+const MENU_TRIGGER_WIDTH = 28;
+
+export class FloatingButton {
+  constructor({ onPrimary, onMenu, logoUrl }) {
+    this.onPrimary = onPrimary;
+    this.onMenu = onMenu;
+    this.element = document.createElement('button');
+    this.element.type = 'button';
+    this.element.id = 'writemate-ai-button';
+    this.element.hidden = true;
+    this.element.innerHTML = `${logoUrl ? `<img class="writemate-logo" src="${logoUrl}" alt="" aria-hidden="true">` : '<span class="writemate-sparkle" aria-hidden="true">✦</span>'}<span class="writemate-label">Fix</span><span class="writemate-arrow" aria-hidden="true">⌄</span>`;
+    this.element.title = 'Fix writing with WriteMate';
+    this.element.addEventListener('mousedown', (event) => event.preventDefault());
+    this.element.addEventListener('click', (event) => {
+      if (isMenuTriggerClick(event)) {
+        event.preventDefault();
+        event.stopPropagation();
+        this.onMenu?.(event);
+        return;
+      }
+      this.onPrimary?.(event);
+    });
+    this.element.addEventListener('contextmenu', (event) => {
+      event.preventDefault();
+      this.onMenu?.(event);
+    });
+  }
+
+  mount(root = document.documentElement) {
+    root.append(this.element);
+  }
+
+  show() {
+    this.element.hidden = false;
+  }
+
+  hide() {
+    this.element.hidden = true;
+  }
+
+  setState(state, label = 'Fix') {
+    this.element.dataset.state = state;
+    const labelElement = this.element.querySelector('.writemate-label');
+    if (labelElement) labelElement.textContent = label;
+  }
+
+  positionNear(rect, { margin = 12, gap = 8, preferredSide = 'right' } = {}) {
+    const buttonRect = this.element.getBoundingClientRect();
+    const width = buttonRect.width || 64;
+    const height = buttonRect.height || 32;
+    const maxLeft = window.innerWidth - width - margin;
+    const maxTop = window.innerHeight - height - margin;
+    let left = preferredSide === 'left' ? rect.left - width - gap : rect.right + gap;
+    if (left + width > window.innerWidth - margin) left = rect.left - width - gap;
+    if (left < margin) left = rect.right + gap;
+    const top = clamp(rect.top + (rect.height - height) / 2, margin, maxTop);
+
+    this.element.style.left = `${clamp(left, margin, maxLeft)}px`;
+    this.element.style.top = `${top}px`;
+  }
+}
+
+export function isMenuTriggerClick(event) {
+  if (event.target?.closest?.('.writemate-arrow')) return true;
+  const rect = event.currentTarget?.getBoundingClientRect?.();
+  if (!rect || typeof event.clientX !== 'number') return false;
+  return event.clientX >= rect.right - MENU_TRIGGER_WIDTH;
+}
+
+function clamp(value, min, max) {
+  if (max < min) return min;
+  return Math.min(Math.max(value, min), max);
+}

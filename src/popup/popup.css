@@ -1,0 +1,133 @@
+:root {
+  color-scheme: light dark;
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  width: 320px;
+  margin: 0;
+  background: Canvas;
+  color: CanvasText;
+}
+
+.popup-card {
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+h1 {
+  font-size: 18px;
+  margin: 0;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.brand img {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  object-fit: cover;
+}
+
+h2 {
+  font-size: 13px;
+  margin: 0 0 6px;
+}
+
+.status {
+  border-radius: 999px;
+  padding: 5px 8px;
+  font-size: 12px;
+  background: rgb(148 163 184 / 20%);
+}
+
+.status.connected {
+  color: #16a34a;
+}
+
+.status.missing {
+  color: #dc2626;
+}
+
+dl {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+dt {
+  color: color-mix(in srgb, CanvasText 62%, transparent);
+}
+
+dd {
+  margin: 0;
+  font-weight: 650;
+  text-align: right;
+}
+
+button,
+input {
+  box-sizing: border-box;
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid rgb(148 163 184 / 55%);
+  font: inherit;
+  padding: 10px 12px;
+}
+
+button {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: white;
+  cursor: pointer;
+}
+
+nav {
+  display: grid;
+  gap: 9px;
+}
+
+a {
+  color: #2563eb;
+  text-align: center;
+  text-decoration: none;
+}
+
+.onboarding form,
+.onboarding {
+  display: grid;
+  gap: 12px;
+}
+
+.onboarding label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.onboarding input[type="radio"] {
+  width: auto;
+}
+
+#status {
+  min-height: 1.4em;
+  margin: 0;
+}

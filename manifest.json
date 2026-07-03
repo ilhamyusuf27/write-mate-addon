@@ -1,0 +1,56 @@
+{
+  "manifest_version": 3,
+  "name": "WriteMate",
+  "version": "0.1.0",
+  "description": "Improve, rewrite, and translate text directly inside editable fields.",
+  "icons": {
+    "48": "icons/logo.png",
+    "96": "icons/logo.png"
+  },
+  "permissions": ["activeTab", "storage", "scripting", "clipboardWrite"],
+  "host_permissions": ["https://api.openai.com/*", "https://openrouter.ai/*"],
+  "background": {
+    "scripts": ["src/background.js"],
+    "type": "module"
+  },
+  "action": {
+    "default_title": "WriteMate",
+    "default_icon": {
+      "48": "icons/logo.png",
+      "96": "icons/logo.png"
+    },
+    "default_popup": "src/popup/popup.html"
+  },
+  "content_scripts": [
+    {
+      "matches": ["<all_urls>"],
+      "js": ["src/content/content-script.js"],
+      "css": ["src/content/content.css"],
+      "run_at": "document_idle"
+    }
+  ],
+  "options_ui": {
+    "page": "src/options/options.html",
+    "open_in_tab": true
+  },
+  "web_accessible_resources": [
+    {
+      "resources": [
+        "src/content/editable.js",
+        "icons/logo.png",
+        "src/shared/prompts.js",
+        "src/services/PromptBuilder.js",
+        "src/ui/FloatingButton.js",
+        "src/ui/FloatingVisibility.js",
+        "src/ui/ActionMenu.js"
+      ],
+      "matches": ["<all_urls>"]
+    }
+  ],
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "writemate@example.local",
+      "strict_min_version": "109.0"
+    }
+  }
+}
