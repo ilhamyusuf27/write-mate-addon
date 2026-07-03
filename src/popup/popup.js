@@ -1,5 +1,5 @@
 import { renderOnboarding, renderPopup } from '../ui/Popup.js';
-import { getProviderModel, getProviderToken, maskToken } from '../services/Storage.js';
+import { getProviderToken, maskToken } from '../services/Storage.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
 
@@ -40,42 +40,82 @@ function renderProviderStep() {
   });
 }
 
+function createBrand(title) {
+  const brand = document.createElement('div');
+  brand.className = 'brand';
+  const img = document.createElement('img');
+  img.src = '../../icons/logo.png';
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  const heading = document.createElement('h1');
+  heading.textContent = title;
+  brand.append(img, heading);
+  return brand;
+}
+
 function renderKeyStep(provider) {
   const providerLabel = provider === 'openrouter' ? 'OpenRouter' : 'OpenAI';
-  document.body.innerHTML = `
-    <main class="popup-card onboarding">
-      <h1>Welcome to WriteMate</h1>
-      <p>Enter ${providerLabel} API Key</p>
-      <form id="key-form">
-        <input id="token" type="password" autocomplete="off" placeholder="${provider === 'openrouter' ? 'sk-or-v1-xxxxxxxxxxxxxxxx' : 'sk-...'}" required>
-        <button type="submit">Validate</button>
-        <p id="status" role="status"></p>
-      </form>
-    </main>
-  `;
-  document.getElementById('key-form')?.addEventListener('submit', async (event) => {
+  document.body.replaceChildren();
+
+  const main = document.createElement('main');
+  main.className = 'popup-card onboarding';
+  const heading = document.createElement('h1');
+  heading.textContent = 'Welcome to WriteMate';
+  const prompt = document.createElement('p');
+  prompt.textContent = `Enter ${providerLabel} API Key`;
+  const form = document.createElement('form');
+  form.id = 'key-form';
+  const tokenInput = document.createElement('input');
+  tokenInput.id = 'token';
+  tokenInput.type = 'password';
+  tokenInput.autocomplete = 'off';
+  tokenInput.placeholder = provider === 'openrouter' ? 'sk-or-...xxxx' : 'sk-...';
+  tokenInput.required = true;
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.textContent = 'Validate';
+  const status = document.createElement('p');
+  status.id = 'status';
+  status.setAttribute('role', 'status');
+  form.append(tokenInput, submit, status);
+  main.append(heading, prompt, form);
+  document.body.append(main);
+
+  form.addEventListener('submit', async (event) => {
     event.preventDefault();
-    const status = document.getElementById('status');
     status.textContent = 'Validating…';
-    const token = document.getElementById('token').value.trim();
+    const token = tokenInput.value.trim();
     const patch = provider === 'openrouter'
       ? { provider, openRouterToken: token }
       : { provider, openaiToken: token };
     try {
       await sendMessage({ type: 'WRITEMATE_VALIDATE_PROVIDER', settings: patch });
-      document.body.innerHTML = `
-        <main class="popup-card onboarding">
-          <div class="brand"><img src="../../icons/logo.png" alt="" aria-hidden="true"><h1>✓ Connected successfully</h1></div>
-          <button id="start" type="button">Start Writing</button>
-        </main>
-      `;
-      document.getElementById('start')?.addEventListener('click', () => window.close());
+      renderConnectedStep();
     } catch (error) {
       status.textContent = error.message;
     }
   });
 }
 
+function renderConnectedStep() {
+  document.body.replaceChildren();
+  const main = document.createElement('main');
+  main.className = 'popup-card onboarding';
+  const start = document.createElement('button');
+  start.id = 'start';
+  start.type = 'button';
+  start.textContent = 'Start Writing';
+  main.append(createBrand('✓ Connected successfully'), start);
+  document.body.append(main);
+  start.addEventListener('click', () => window.close());
+}
+
 load().catch((error) => {
-  document.body.innerHTML = `<main class="popup-card"><p>${error.message}</p></main>`;
+  document.body.replaceChildren();
+  const main = document.createElement('main');
+  main.className = 'popup-card';
+  const message = document.createElement('p');
+  message.textContent = error.message;
+  main.append(message);
+  document.body.append(main);
 });

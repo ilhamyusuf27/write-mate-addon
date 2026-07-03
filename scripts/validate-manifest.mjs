@@ -10,8 +10,8 @@ assert.ok(manifest.permissions.includes('activeTab'), 'activeTab permission is r
 assert.ok(manifest.permissions.includes('scripting'), 'scripting permission is required');
 assert.ok(manifest.content_scripts?.[0]?.matches?.includes('<all_urls>'), 'content script must run on web pages');
 assert.ok(manifest.options_ui?.page, 'settings/options page is required');
-assert.equal(manifest.icons?.['48'], 'icons/logo.png', 'extension icon must use logo.png');
-assert.equal(manifest.action?.default_icon?.['48'], 'icons/logo.png', 'toolbar icon must use logo.png');
+assert.equal(manifest.icons?.['48'], 'icons/icon-48.png', 'extension icon must use 48px logo asset');
+assert.equal(manifest.action?.default_icon?.['48'], 'icons/icon-48.png', 'toolbar icon must use 48px logo asset');
 assert.ok(
   manifest.web_accessible_resources?.some((entry) => entry.resources.includes('src/shared/prompts.js')),
   'shared prompt module must be web accessible for content imports'

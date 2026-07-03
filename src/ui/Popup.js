@@ -1,46 +1,118 @@
+function clearBody() {
+  document.body.replaceChildren();
+}
+
+function createBrand(title) {
+  const brand = document.createElement('div');
+  brand.className = 'brand';
+  const img = document.createElement('img');
+  img.src = '../../icons/logo.png';
+  img.alt = '';
+  img.setAttribute('aria-hidden', 'true');
+  const heading = document.createElement('h1');
+  heading.textContent = title;
+  brand.append(img, heading);
+  return brand;
+}
+
+function createButton(id, label) {
+  const button = document.createElement('button');
+  button.id = id;
+  button.type = 'button';
+  button.textContent = label;
+  return button;
+}
+
+function createDefinition(label, value) {
+  const row = document.createElement('div');
+  const term = document.createElement('dt');
+  term.textContent = label;
+  const description = document.createElement('dd');
+  description.textContent = value;
+  row.append(term, description);
+  return row;
+}
+
 export function renderPopup({ settings, maskedToken, connected, onEdit, onSettings }) {
   const providerLabel = settings.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI';
   const model = settings.provider === 'openrouter' ? settings.openRouterModel : settings.openaiModel;
-  document.body.innerHTML = `
-    <main class="popup-card">
-      <header>
-        <div class="brand"><img src="../../icons/logo.png" alt="" aria-hidden="true"><h1>WriteMate</h1></div>
-        <span class="status ${connected ? 'connected' : 'missing'}">${connected ? '✓ Connected' : 'Needs setup'}</span>
-      </header>
-      <dl>
-        <div><dt>Provider</dt><dd>${providerLabel}</dd></div>
-        <div><dt>Current Model</dt><dd>${model || 'Not set'}</dd></div>
-        <div><dt>API Key</dt><dd>${maskedToken}</dd></div>
-      </dl>
-      <button id="edit" type="button">Edit</button>
-      <section>
-        <h2>Recent Usage</h2>
-        <p>${settings.recentUsage?.length ? settings.recentUsage.join('<br>') : 'No recent fixes yet.'}</p>
-      </section>
-      <nav>
-        <button id="settings" type="button">Open Settings</button>
-        <a href="https://github.com" target="_blank" rel="noreferrer">About</a>
-      </nav>
-    </main>
-  `;
-  document.getElementById('edit')?.addEventListener('click', onEdit);
-  document.getElementById('settings')?.addEventListener('click', onSettings);
+
+  clearBody();
+  const main = document.createElement('main');
+  main.className = 'popup-card';
+
+  const header = document.createElement('header');
+  const status = document.createElement('span');
+  status.className = `status ${connected ? 'connected' : 'missing'}`;
+  status.textContent = connected ? '✓ Connected' : 'Needs setup';
+  header.append(createBrand('WriteMate'), status);
+
+  const definitions = document.createElement('dl');
+  definitions.append(
+    createDefinition('Provider', providerLabel),
+    createDefinition('Current Model', model || 'Not set'),
+    createDefinition('API Key', maskedToken)
+  );
+
+  const edit = createButton('edit', 'Edit');
+
+  const usage = document.createElement('section');
+  const usageTitle = document.createElement('h2');
+  usageTitle.textContent = 'Recent Usage';
+  const usageText = document.createElement('p');
+  if (settings.recentUsage?.length) {
+    for (const item of settings.recentUsage) {
+      usageText.append(document.createTextNode(item), document.createElement('br'));
+    }
+  } else {
+    usageText.textContent = 'No recent fixes yet.';
+  }
+  usage.append(usageTitle, usageText);
+
+  const nav = document.createElement('nav');
+  const settingsButton = createButton('settings', 'Open Settings');
+  const about = document.createElement('a');
+  about.href = 'https://github.com';
+  about.target = '_blank';
+  about.rel = 'noreferrer';
+  about.textContent = 'About';
+  nav.append(settingsButton, about);
+
+  main.append(header, definitions, edit, usage, nav);
+  document.body.append(main);
+
+  edit.addEventListener('click', onEdit);
+  settingsButton.addEventListener('click', onSettings);
 }
 
 export function renderOnboarding({ providers, onContinue }) {
-  document.body.innerHTML = `
-    <main class="popup-card onboarding">
-      <div class="brand"><img src="../../icons/logo.png" alt="" aria-hidden="true"><h1>Welcome to WriteMate</h1></div>
-      <p>Choose Provider</p>
-      <form id="onboarding-form">
-        ${providers.map((provider, index) => `
-          <label><input type="radio" name="provider" value="${provider.id}" ${index === 0 ? 'checked' : ''}> ${provider.label}</label>
-        `).join('')}
-        <button type="submit">Continue</button>
-      </form>
-    </main>
-  `;
-  document.getElementById('onboarding-form')?.addEventListener('submit', (event) => {
+  clearBody();
+  const main = document.createElement('main');
+  main.className = 'popup-card onboarding';
+  const prompt = document.createElement('p');
+  prompt.textContent = 'Choose Provider';
+  const form = document.createElement('form');
+  form.id = 'onboarding-form';
+
+  providers.forEach((provider, index) => {
+    const label = document.createElement('label');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'provider';
+    input.value = provider.id;
+    input.checked = index === 0;
+    label.append(input, document.createTextNode(` ${provider.label}`));
+    form.append(label);
+  });
+
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.textContent = 'Continue';
+  form.append(submit);
+  main.append(createBrand('Welcome to WriteMate'), prompt, form);
+  document.body.append(main);
+
+  form.addEventListener('submit', (event) => {
     event.preventDefault();
     onContinue?.(new FormData(event.currentTarget).get('provider'));
   });

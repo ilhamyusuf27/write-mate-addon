@@ -4,8 +4,8 @@
   "version": "0.1.0",
   "description": "Improve, rewrite, and translate text directly inside editable fields.",
   "icons": {
-    "48": "icons/logo.png",
-    "96": "icons/logo.png"
+    "48": "icons/icon-48.png",
+    "96": "icons/icon-96.png"
   },
   "permissions": ["activeTab", "storage", "scripting", "clipboardWrite"],
   "host_permissions": ["https://api.openai.com/*", "https://openrouter.ai/*"],
@@ -16,8 +16,8 @@
   "action": {
     "default_title": "WriteMate",
     "default_icon": {
-      "48": "icons/logo.png",
-      "96": "icons/logo.png"
+      "48": "icons/icon-48.png",
+      "96": "icons/icon-96.png"
     },
     "default_popup": "src/popup/popup.html"
   },
@@ -26,7 +26,8 @@
       "matches": ["<all_urls>"],
       "js": ["src/content/content-script.js"],
       "css": ["src/content/content.css"],
-      "run_at": "document_idle"
+      "run_at": "document_idle",
+      "type": "module"
     }
   ],
   "options_ui": {
@@ -49,8 +50,14 @@
   ],
   "browser_specific_settings": {
     "gecko": {
+      "data_collection_permissions": {
+        "required": ["websiteContent", "personalCommunications"]
+      },
       "id": "writemate@example.local",
-      "strict_min_version": "109.0"
+      "strict_min_version": "140.0"
+    },
+    "gecko_android": {
+      "strict_min_version": "142.0"
     }
   }
 }

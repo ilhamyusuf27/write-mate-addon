@@ -1,16 +1,16 @@
+import * as editable from './editable.js';
+import * as promptBuilder from '../services/PromptBuilder.js';
+import { FloatingButton } from '../ui/FloatingButton.js';
+import { ActionMenu } from '../ui/ActionMenu.js';
+import * as floatingVisibility from '../ui/FloatingVisibility.js';
+
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
-const extensionUrl = runtimeApi.runtime.getURL('');
 
 const VIEWPORT_MARGIN = 12;
 const UI_GAP = 8;
 const CLICK_DEBOUNCE_MS = 500;
 
 let activeElement = null;
-let editable;
-let promptBuilder;
-let FloatingButton;
-let ActionMenu;
-let floatingVisibility;
 let floatingButton;
 let actionMenu;
 let settings = { enabled: true, showFloatingButton: true, buttonPosition: 'right', defaultAction: 'grammar', defaultTranslationLanguage: 'English' };
@@ -18,17 +18,9 @@ let currentRequestId = null;
 let isRunning = false;
 let lastClickAt = 0;
 
-loadModules();
+initialize();
 
-async function loadModules() {
-  [editable, promptBuilder, { FloatingButton }, { ActionMenu }, floatingVisibility] = await Promise.all([
-    import(`${extensionUrl}src/content/editable.js`),
-    import(`${extensionUrl}src/services/PromptBuilder.js`),
-    import(`${extensionUrl}src/ui/FloatingButton.js`),
-    import(`${extensionUrl}src/ui/ActionMenu.js`),
-    import(`${extensionUrl}src/ui/FloatingVisibility.js`),
-  ]);
-
+function initialize() {
   floatingButton = new FloatingButton({
     onPrimary: () => runPrimaryAction(),
     onMenu: () => toggleActionMenu(),
@@ -202,34 +194,53 @@ function showButtonResult(state, label) {
 
 function showTranslateDialog() {
   const languages = promptBuilder.getTranslationLanguages();
+  const select = document.createElement('select');
+  select.dataset.dialogInput = '';
+  for (const language of languages) {
+    const option = document.createElement('option');
+    option.value = language;
+    option.textContent = language;
+    option.selected = language === settings.defaultTranslationLanguage;
+    select.append(option);
+  }
   showMiniDialog({
     title: 'Translate to:',
-    body: `<select data-dialog-input>${languages.map((language) => `<option value="${language}" ${language === settings.defaultTranslationLanguage ? 'selected' : ''}>${language}</option>`).join('')}</select>`,
+    input: select,
     submitLabel: 'Translate',
     onSubmit: (dialog) => runAction(promptBuilder.ACTIONS.TRANSLATE, { targetLanguage: dialog.querySelector('[data-dialog-input]').value }),
   });
 }
 
 function showCustomPromptDialog() {
+  const input = document.createElement('input');
+  input.dataset.dialogInput = '';
+  input.type = 'text';
+  input.placeholder = 'Rewrite this more clearly';
   showMiniDialog({
     title: 'Prompt:',
-    body: '<input data-dialog-input type="text" placeholder="Rewrite this more clearly">',
+    input,
     submitLabel: 'Run',
     onSubmit: (dialog) => runAction(promptBuilder.ACTIONS.CUSTOM, { customPrompt: dialog.querySelector('[data-dialog-input]').value }),
   });
 }
 
-function showMiniDialog({ title, body, submitLabel, onSubmit }) {
+function showMiniDialog({ title, input, submitLabel, onSubmit }) {
   document.getElementById('writemate-dialog')?.remove();
   const dialog = document.createElement('form');
   dialog.id = 'writemate-dialog';
-  dialog.innerHTML = `
-    <label>${title}${body}</label>
-    <div class="writemate-dialog-actions">
-      <button type="submit">${submitLabel}</button>
-      <button type="button" data-close>Cancel</button>
-    </div>
-  `;
+  const label = document.createElement('label');
+  label.append(document.createTextNode(title), input);
+  const actions = document.createElement('div');
+  actions.className = 'writemate-dialog-actions';
+  const submit = document.createElement('button');
+  submit.type = 'submit';
+  submit.textContent = submitLabel;
+  const cancel = document.createElement('button');
+  cancel.type = 'button';
+  cancel.dataset.close = '';
+  cancel.textContent = 'Cancel';
+  actions.append(submit, cancel);
+  dialog.append(label, actions);
   dialog.addEventListener('mousedown', (event) => event.stopPropagation());
   dialog.addEventListener('click', (event) => {
     if (event.target.closest('[data-close]')) dialog.remove();

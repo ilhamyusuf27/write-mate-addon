@@ -8,8 +8,34 @@ export class FloatingButton {
     this.element.type = 'button';
     this.element.id = 'writemate-ai-button';
     this.element.hidden = true;
-    this.element.innerHTML = `${logoUrl ? `<img class="writemate-logo" src="${logoUrl}" alt="" aria-hidden="true">` : '<span class="writemate-sparkle" aria-hidden="true">✦</span>'}<span class="writemate-label">Fix</span><span class="writemate-arrow" aria-hidden="true">⌄</span>`;
     this.element.title = 'Fix writing with WriteMate';
+
+    if (logoUrl) {
+      const logo = document.createElement('img');
+      logo.className = 'writemate-logo';
+      logo.src = logoUrl;
+      logo.alt = '';
+      logo.setAttribute('aria-hidden', 'true');
+      this.element.append(logo);
+    } else {
+      const sparkle = document.createElement('span');
+      sparkle.className = 'writemate-sparkle';
+      sparkle.setAttribute('aria-hidden', 'true');
+      sparkle.textContent = '✦';
+      this.element.append(sparkle);
+    }
+
+    const label = document.createElement('span');
+    label.className = 'writemate-label';
+    label.textContent = 'Fix';
+    this.element.append(label);
+
+    const arrow = document.createElement('span');
+    arrow.className = 'writemate-arrow';
+    arrow.setAttribute('aria-hidden', 'true');
+    arrow.textContent = '⌄';
+    this.element.append(arrow);
+
     this.element.addEventListener('mousedown', (event) => event.preventDefault());
     this.element.addEventListener('click', (event) => {
       if (isMenuTriggerClick(event)) {

@@ -21,9 +21,14 @@ export class ActionMenu {
   }
 
   mount(root = document.documentElement) {
-    this.element.innerHTML = this.actions.map((action) => (
-      `<button type="button" role="menuitem" data-action="${action.id}">${action.label}</button>`
-    )).join('');
+    this.element.replaceChildren(...this.actions.map((action) => {
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('role', 'menuitem');
+      button.dataset.action = action.id;
+      button.textContent = action.label;
+      return button;
+    }));
     root.append(this.element);
   }
 
