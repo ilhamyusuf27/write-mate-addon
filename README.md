@@ -1,5 +1,9 @@
 # WriteMate
 
+<p align="center">
+  <img src="icons/logo.png" alt="WriteMate logo" width="128" height="128">
+</p>
+
 WriteMate is a Firefox Manifest V3 writing assistant extension. It shows a small floating button beside editable fields and fixes writing in-place with one click.
 
 ## Current UX
@@ -140,11 +144,15 @@ src/
     options.css
   settings/
     OptionsPage.js
+tests/
+  *.test.mjs
+  editable.test.js
 ```
 
 ## Local verification
 
 ```bash
+npm run build
 npm test
 npm run lint:manifest
 npm run verify

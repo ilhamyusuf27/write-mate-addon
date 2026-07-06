@@ -1,12 +1,15 @@
 {
   "name": "writemate-firefox-extension",
-  "version": "0.1.0",
+  "version": "0.1.2",
   "description": "Firefox writing assistant extension MVP",
   "type": "module",
   "scripts": {
     "test": "node --test",
     "lint:manifest": "node scripts/validate-manifest.mjs",
-    "verify": "npm test && npm run lint:manifest"
+    "verify": "npm test && npm run lint:manifest",
+    "build": "npx esbuild src/content/content-script.js --bundle --outfile=content.js"
   },
-  "devDependencies": {}
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
 }

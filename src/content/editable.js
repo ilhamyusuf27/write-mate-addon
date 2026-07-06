@@ -49,6 +49,7 @@ export function getEditableKind(element) {
 
 export function canAssistElement(element) {
   if (!element) return false;
+  if (element.isConnected === false) return false;
   if (element.disabled || element.readOnly) return false;
   if (!getEditableKind(element)) return false;
   if (isSensitiveEditable(element)) return false;

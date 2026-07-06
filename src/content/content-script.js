@@ -9,6 +9,7 @@ const runtimeApi = globalThis.browser ?? globalThis.chrome;
 const VIEWPORT_MARGIN = 12;
 const UI_GAP = 8;
 const CLICK_DEBOUNCE_MS = 500;
+const ROUTE_CHECK_INTERVAL_MS = 250;
 
 let activeElement = null;
 let floatingButton;
@@ -17,6 +18,7 @@ let settings = { enabled: true, showFloatingButton: true, buttonPosition: 'right
 let currentRequestId = null;
 let isRunning = false;
 let lastClickAt = 0;
+let lastLocationHref = location.href;
 
 initialize();
 
@@ -49,8 +51,12 @@ function initialize() {
   document.addEventListener('focusout', onFocusOut, true);
   document.addEventListener('pointerdown', onPointerDown, true);
   document.addEventListener('keydown', onKeyDown, true);
+  window.addEventListener('popstate', hideFloatingUi);
+  window.addEventListener('hashchange', hideFloatingUi);
   window.addEventListener('scroll', positionActiveUi, true);
   window.addEventListener('resize', positionActiveUi);
+  observeActiveElementRemoval();
+  setInterval(hideFloatingUiAfterLocationChange, ROUTE_CHECK_INTERVAL_MS);
 }
 
 function sendMessage(message) {
@@ -100,6 +106,19 @@ function hideFloatingUi() {
   document.getElementById('writemate-dialog')?.remove();
 }
 
+function observeActiveElementRemoval() {
+  const observer = new MutationObserver(() => {
+    if (activeElement && !editable?.canAssistElement(activeElement)) hideFloatingUi();
+  });
+  observer.observe(document.documentElement, { childList: true, subtree: true });
+}
+
+function hideFloatingUiAfterLocationChange() {
+  if (location.href === lastLocationHref) return;
+  lastLocationHref = location.href;
+  hideFloatingUi();
+}
+
 function onKeyDown(event) {
   if (event.altKey && event.key === 'Enter' && activeElement && editable?.canAssistElement(activeElement)) {
     event.preventDefault();
@@ -114,7 +133,10 @@ function shouldShowForCurrentPage() {
 }
 
 function positionActiveUi() {
-  if (!activeElement || !editable?.canAssistElement(activeElement) || !floatingButton) return;
+  if (!activeElement || !editable?.canAssistElement(activeElement) || !floatingButton) {
+    hideFloatingUi();
+    return;
+  }
   floatingButton.positionNear(activeElement.getBoundingClientRect(), {
     margin: VIEWPORT_MARGIN,
     gap: UI_GAP,
