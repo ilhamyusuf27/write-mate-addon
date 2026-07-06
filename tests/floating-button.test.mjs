@@ -1,14 +1,16 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { isMenuTriggerClick } from '../src/ui/FloatingButton.js';
+import { isCloseTriggerClick, isMenuTriggerClick } from '../src/ui/FloatingButton.js';
 
-function eventAt({ x, targetHasArrow = false }) {
+function eventAt({ x, targetHasArrow = false, targetHasClose = false }) {
   return {
     clientX: x,
     target: {
       closest(selector) {
-        return targetHasArrow && selector === '.writemate-arrow' ? {} : null;
+        if (targetHasClose && selector === '.writemate-close') return {};
+        if (targetHasArrow && selector === '.writemate-arrow') return {};
+        return null;
       },
     },
     currentTarget: {
@@ -23,4 +25,9 @@ test('floating button treats the right-side arrow hit area as menu trigger', () 
   assert.equal(isMenuTriggerClick(eventAt({ x: 165 })), true);
   assert.equal(isMenuTriggerClick(eventAt({ x: 130 })), false);
   assert.equal(isMenuTriggerClick(eventAt({ x: 130, targetHasArrow: true })), true);
+});
+
+test('floating button detects explicit close trigger separately from menu trigger', () => {
+  assert.equal(isCloseTriggerClick(eventAt({ x: 170, targetHasClose: true })), true);
+  assert.equal(isCloseTriggerClick(eventAt({ x: 170 })), false);
 });

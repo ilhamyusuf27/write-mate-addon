@@ -26,6 +26,7 @@ function initialize() {
   floatingButton = new FloatingButton({
     onPrimary: () => runPrimaryAction(),
     onMenu: () => toggleActionMenu(),
+    onClose: () => hideFloatingUi(),
     logoUrl: runtimeApi.runtime.getURL('icons/logo.png'),
   });
   floatingButton.mount();

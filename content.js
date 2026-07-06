@@ -200,9 +200,10 @@
   // src/ui/FloatingButton.js
   var MENU_TRIGGER_WIDTH = 28;
   var FloatingButton = class {
-    constructor({ onPrimary, onMenu, logoUrl }) {
+    constructor({ onPrimary, onMenu, onClose, logoUrl }) {
       this.onPrimary = onPrimary;
       this.onMenu = onMenu;
+      this.onClose = onClose;
       this.element = document.createElement("button");
       this.element.type = "button";
       this.element.id = "writemate-ai-button";
@@ -231,8 +232,19 @@
       arrow.setAttribute("aria-hidden", "true");
       arrow.textContent = "\u2304";
       this.element.append(arrow);
+      const close = document.createElement("span");
+      close.className = "writemate-close";
+      close.setAttribute("aria-hidden", "true");
+      close.textContent = "\xD7";
+      this.element.append(close);
       this.element.addEventListener("mousedown", (event) => event.preventDefault());
       this.element.addEventListener("click", (event) => {
+        if (isCloseTriggerClick(event)) {
+          event.preventDefault();
+          event.stopPropagation();
+          this.onClose?.(event);
+          return;
+        }
         if (isMenuTriggerClick(event)) {
           event.preventDefault();
           event.stopPropagation();
@@ -279,6 +291,9 @@
     const rect = event.currentTarget?.getBoundingClientRect?.();
     if (!rect || typeof event.clientX !== "number") return false;
     return event.clientX >= rect.right - MENU_TRIGGER_WIDTH;
+  }
+  function isCloseTriggerClick(event) {
+    return Boolean(event.target?.closest?.(".writemate-close"));
   }
   function clamp(value, min, max) {
     if (max < min) return min;
@@ -381,6 +396,7 @@
     floatingButton = new FloatingButton({
       onPrimary: () => runPrimaryAction(),
       onMenu: () => toggleActionMenu(),
+      onClose: () => hideFloatingUi(),
       logoUrl: runtimeApi.runtime.getURL("icons/logo.png")
     });
     floatingButton.mount();
