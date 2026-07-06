@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 
 import {
   canAssistElement,
+  canTranslateElement,
   getEditableKind,
   isSensitiveEditable,
   SUPPORTED_INPUT_TYPES,
@@ -63,4 +64,11 @@ test('sensitive field detection uses common privacy attributes', () => {
   assert.equal(isSensitiveEditable(elementLike('input', { 'aria-label': 'Credit card' })), true);
   assert.equal(isSensitiveEditable(elementLike('input', { autocomplete: 'cc-number' })), true);
   assert.equal(isSensitiveEditable(elementLike('textarea', { placeholder: 'Write a reply' })), false);
+});
+
+test('translation is blocked on email and password inputs', () => {
+  assert.equal(canAssistElement(elementLike('input', { type: 'email' })), true);
+  assert.equal(canTranslateElement(elementLike('input', { type: 'email' })), false);
+  assert.equal(canTranslateElement(elementLike('input', { type: 'password' })), false);
+  assert.equal(canTranslateElement(elementLike('textarea')), true);
 });

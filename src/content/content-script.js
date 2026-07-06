@@ -159,6 +159,10 @@ function toggleActionMenu() {
 
 async function handleSecondaryAction(action) {
   if (action === promptBuilder.ACTIONS.TRANSLATE) {
+    if (!editable?.canTranslateElement(activeElement)) {
+      showButtonResult('idle', 'No translate');
+      return;
+    }
     showTranslateDialog();
     return;
   }
@@ -174,6 +178,10 @@ async function runAction(action, extra = {}) {
   if (isRunning || now - lastClickAt < CLICK_DEBOUNCE_MS) return;
   lastClickAt = now;
   if (!activeElement || !editable?.canAssistElement(activeElement)) return;
+  if (action === promptBuilder.ACTIONS.TRANSLATE && !editable?.canTranslateElement(activeElement)) {
+    showButtonResult('idle', 'No translate');
+    return;
+  }
 
   const text = editable.getEditableText(activeElement);
   if (!text.trim()) {

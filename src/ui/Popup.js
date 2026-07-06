@@ -23,6 +23,23 @@ function createButton(id, label) {
   return button;
 }
 
+export function closePopup() {
+  window.close();
+}
+
+export function createCloseButton(onClose = closePopup) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'popup-close';
+  button.setAttribute('aria-label', 'Close popup');
+  button.textContent = '×';
+  button.addEventListener('click', (event) => {
+    event.preventDefault();
+    onClose();
+  });
+  return button;
+}
+
 function createDefinition(label, value) {
   const row = document.createElement('div');
   const term = document.createElement('dt');
@@ -45,7 +62,10 @@ export function renderPopup({ settings, maskedToken, connected, onEdit, onSettin
   const status = document.createElement('span');
   status.className = `status ${connected ? 'connected' : 'missing'}`;
   status.textContent = connected ? '✓ Connected' : 'Needs setup';
-  header.append(createBrand('WriteMate'), status);
+  const headerActions = document.createElement('div');
+  headerActions.className = 'popup-header-actions';
+  headerActions.append(status, createCloseButton());
+  header.append(createBrand('WriteMate'), headerActions);
 
   const definitions = document.createElement('dl');
   definitions.append(
@@ -109,7 +129,7 @@ export function renderOnboarding({ providers, onContinue }) {
   submit.type = 'submit';
   submit.textContent = 'Continue';
   form.append(submit);
-  main.append(createBrand('Welcome to WriteMate'), prompt, form);
+  main.append(createCloseButton(), createBrand('Welcome to WriteMate'), prompt, form);
   document.body.append(main);
 
   form.addEventListener('submit', (event) => {

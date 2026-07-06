@@ -10,6 +10,7 @@
   __export(editable_exports, {
     SUPPORTED_INPUT_TYPES: () => SUPPORTED_INPUT_TYPES,
     canAssistElement: () => canAssistElement,
+    canTranslateElement: () => canTranslateElement,
     getEditableKind: () => getEditableKind,
     getEditableText: () => getEditableText,
     isSensitiveEditable: () => isSensitiveEditable,
@@ -59,6 +60,13 @@
     if (element.disabled || element.readOnly) return false;
     if (!getEditableKind(element)) return false;
     if (isSensitiveEditable(element)) return false;
+    return true;
+  }
+  function canTranslateElement(element) {
+    if (!canAssistElement(element)) return false;
+    const tagName = String(element.tagName ?? "").toLowerCase();
+    const type = String(element.type ?? attr(element, "type") ?? "").toLowerCase();
+    if (tagName === "input" && type === "email") return false;
     return true;
   }
   function getEditableText(element) {
@@ -489,6 +497,10 @@
   }
   async function handleSecondaryAction(action) {
     if (action === ACTIONS.TRANSLATE) {
+      if (!editable_exports?.canTranslateElement(activeElement)) {
+        showButtonResult("idle", "No translate");
+        return;
+      }
       showTranslateDialog();
       return;
     }
@@ -503,6 +515,10 @@
     if (isRunning || now - lastClickAt < CLICK_DEBOUNCE_MS) return;
     lastClickAt = now;
     if (!activeElement || !editable_exports?.canAssistElement(activeElement)) return;
+    if (action === ACTIONS.TRANSLATE && !editable_exports?.canTranslateElement(activeElement)) {
+      showButtonResult("idle", "No translate");
+      return;
+    }
     const text = getEditableText(activeElement);
     if (!text.trim()) {
       showButtonResult("idle", "Empty");

@@ -56,6 +56,14 @@ export function canAssistElement(element) {
   return true;
 }
 
+export function canTranslateElement(element) {
+  if (!canAssistElement(element)) return false;
+  const tagName = String(element.tagName ?? '').toLowerCase();
+  const type = String(element.type ?? attr(element, 'type') ?? '').toLowerCase();
+  if (tagName === 'input' && type === 'email') return false;
+  return true;
+}
+
 export function getEditableText(element) {
   const kind = getEditableKind(element);
   if (!kind) return '';

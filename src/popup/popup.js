@@ -1,4 +1,4 @@
-import { renderOnboarding, renderPopup } from '../ui/Popup.js';
+import { createCloseButton, renderOnboarding, renderPopup } from '../ui/Popup.js';
 import { getProviderToken, maskToken } from '../services/Storage.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
@@ -78,7 +78,7 @@ function renderKeyStep(provider) {
   status.id = 'status';
   status.setAttribute('role', 'status');
   form.append(tokenInput, submit, status);
-  main.append(heading, prompt, form);
+  main.append(createCloseButton(), heading, prompt, form);
   document.body.append(main);
 
   form.addEventListener('submit', async (event) => {
@@ -105,7 +105,7 @@ function renderConnectedStep() {
   start.id = 'start';
   start.type = 'button';
   start.textContent = 'Start Writing';
-  main.append(createBrand('✓ Connected successfully'), start);
+  main.append(createCloseButton(), createBrand('✓ Connected successfully'), start);
   document.body.append(main);
   start.addEventListener('click', () => window.close());
 }
@@ -116,6 +116,6 @@ load().catch((error) => {
   main.className = 'popup-card';
   const message = document.createElement('p');
   message.textContent = error.message;
-  main.append(message);
+  main.append(createCloseButton(), message);
   document.body.append(main);
 });
