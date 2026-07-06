@@ -199,6 +199,7 @@
 
   // src/ui/FloatingButton.js
   var MENU_TRIGGER_WIDTH = 28;
+  var DEBUG_PREFIX = "[WriteMate floating]";
   var FloatingButton = class {
     constructor({ onPrimary, onMenu, onClose, logoUrl }) {
       this.onPrimary = onPrimary;
@@ -239,18 +240,30 @@
       this.element.append(close);
       this.element.addEventListener("mousedown", (event) => event.preventDefault());
       this.element.addEventListener("click", (event) => {
-        if (isCloseTriggerClick(event)) {
+        const isClose = isCloseTriggerClick(event);
+        const isMenu = isMenuTriggerClick(event);
+        console.log(DEBUG_PREFIX, "click", {
+          target: describeTarget(event.target),
+          clientX: event.clientX,
+          isClose,
+          isMenu,
+          hidden: this.element.hidden
+        });
+        if (isClose) {
           event.preventDefault();
           event.stopPropagation();
+          console.log(DEBUG_PREFIX, "close-triggered");
           this.onClose?.(event);
           return;
         }
-        if (isMenuTriggerClick(event)) {
+        if (isMenu) {
           event.preventDefault();
           event.stopPropagation();
+          console.log(DEBUG_PREFIX, "menu-triggered");
           this.onMenu?.(event);
           return;
         }
+        console.log(DEBUG_PREFIX, "primary-triggered");
         this.onPrimary?.(event);
       });
       this.element.addEventListener("contextmenu", (event) => {
@@ -265,6 +278,7 @@
       this.element.hidden = false;
     }
     hide() {
+      console.log(DEBUG_PREFIX, "hide", { wasHidden: this.element.hidden });
       this.element.hidden = true;
     }
     setState(state, label = "Fix") {
@@ -294,6 +308,14 @@
   }
   function isCloseTriggerClick(event) {
     return Boolean(event.target?.closest?.(".writemate-close"));
+  }
+  function describeTarget(target) {
+    if (!target) return null;
+    return {
+      tagName: target.tagName,
+      id: target.id,
+      className: String(target.className ?? "")
+    };
   }
   function clamp(value, min, max) {
     if (max < min) return min;
@@ -377,12 +399,34 @@
     return !target || !editable?.canAssistElement(target);
   }
 
+  // src/ui/FloatingDismissal.js
+  function createFloatingDismissalTracker() {
+    let dismissedElement = null;
+    return {
+      dismiss(element) {
+        dismissedElement = element || null;
+      },
+      shouldSuppress(element) {
+        return Boolean(element && dismissedElement === element);
+      },
+      clearIfDifferent(element) {
+        if (element && dismissedElement && dismissedElement !== element) {
+          dismissedElement = null;
+        }
+      },
+      clear() {
+        dismissedElement = null;
+      }
+    };
+  }
+
   // src/content/content-script.js
   var runtimeApi = globalThis.browser ?? globalThis.chrome;
   var VIEWPORT_MARGIN = 12;
   var UI_GAP = 8;
   var CLICK_DEBOUNCE_MS = 500;
   var ROUTE_CHECK_INTERVAL_MS = 250;
+  var DEBUG_PREFIX2 = "[WriteMate floating]";
   var activeElement = null;
   var floatingButton;
   var actionMenu;
@@ -391,12 +435,17 @@
   var isRunning = false;
   var lastClickAt = 0;
   var lastLocationHref = location.href;
+  var floatingDismissal = createFloatingDismissalTracker();
   initialize();
   function initialize() {
     floatingButton = new FloatingButton({
       onPrimary: () => runPrimaryAction(),
       onMenu: () => toggleActionMenu(),
-      onClose: () => hideFloatingUi(),
+      onClose: () => {
+        console.log(DEBUG_PREFIX2, "onClose-callback");
+        floatingDismissal.dismiss(activeElement);
+        hideFloatingUi("close-button");
+      },
       logoUrl: runtimeApi.runtime.getURL("icons/logo.png")
     });
     floatingButton.mount();
@@ -447,6 +496,12 @@
   function onFocusIn(event) {
     if (isWriteMateUi(event.target)) return;
     if (!editable_exports?.canAssistElement(event.target)) return;
+    if (floatingDismissal.shouldSuppress(event.target)) {
+      console.log(DEBUG_PREFIX2, "focusin-suppressed-after-close", { target: describeTarget2(event.target) });
+      activeElement = event.target;
+      return;
+    }
+    floatingDismissal.clearIfDifferent(event.target);
     activeElement = event.target;
     if (!shouldShowForCurrentPage()) return;
     positionActiveUi();
@@ -459,13 +514,22 @@
     }, 150);
   }
   function onPointerDown(event) {
-    if (shouldHideFloatingUi({ target: event.target, editable: editable_exports })) hideFloatingUi();
+    if (shouldHideFloatingUi({ target: event.target, editable: editable_exports })) hideFloatingUi("outside-pointer");
   }
-  function hideFloatingUi() {
+  function hideFloatingUi(reason = "unspecified") {
+    console.log(DEBUG_PREFIX2, "hideFloatingUi", {
+      reason,
+      activeElement: describeTarget2(activeElement),
+      buttonHiddenBefore: floatingButton?.element?.hidden
+    });
     activeElement = null;
     floatingButton.hide();
     actionMenu.hide();
     document.getElementById("writemate-dialog")?.remove();
+    console.log(DEBUG_PREFIX2, "hideFloatingUi-complete", {
+      reason,
+      buttonHiddenAfter: floatingButton?.element?.hidden
+    });
   }
   function observeActiveElementRemoval() {
     const observer = new MutationObserver(() => {
@@ -642,6 +706,15 @@
   }
   function isWriteMateUi(target) {
     return FloatingVisibility_exports?.isWriteMateUiTarget(target) ?? false;
+  }
+  function describeTarget2(target) {
+    if (!target) return null;
+    return {
+      tagName: target.tagName,
+      id: target.id,
+      className: String(target.className ?? ""),
+      isConnected: target.isConnected
+    };
   }
   function clamp3(value, min, max) {
     if (max < min) return min;

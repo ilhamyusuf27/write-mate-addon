@@ -1,4 +1,5 @@
 const MENU_TRIGGER_WIDTH = 28;
+const DEBUG_PREFIX = '[WriteMate floating]';
 
 export class FloatingButton {
   constructor({ onPrimary, onMenu, onClose, logoUrl }) {
@@ -45,18 +46,30 @@ export class FloatingButton {
 
     this.element.addEventListener('mousedown', (event) => event.preventDefault());
     this.element.addEventListener('click', (event) => {
-      if (isCloseTriggerClick(event)) {
+      const isClose = isCloseTriggerClick(event);
+      const isMenu = isMenuTriggerClick(event);
+      console.log(DEBUG_PREFIX, 'click', {
+        target: describeTarget(event.target),
+        clientX: event.clientX,
+        isClose,
+        isMenu,
+        hidden: this.element.hidden,
+      });
+      if (isClose) {
         event.preventDefault();
         event.stopPropagation();
+        console.log(DEBUG_PREFIX, 'close-triggered');
         this.onClose?.(event);
         return;
       }
-      if (isMenuTriggerClick(event)) {
+      if (isMenu) {
         event.preventDefault();
         event.stopPropagation();
+        console.log(DEBUG_PREFIX, 'menu-triggered');
         this.onMenu?.(event);
         return;
       }
+      console.log(DEBUG_PREFIX, 'primary-triggered');
       this.onPrimary?.(event);
     });
     this.element.addEventListener('contextmenu', (event) => {
@@ -74,6 +87,7 @@ export class FloatingButton {
   }
 
   hide() {
+    console.log(DEBUG_PREFIX, 'hide', { wasHidden: this.element.hidden });
     this.element.hidden = true;
   }
 
@@ -108,6 +122,15 @@ export function isMenuTriggerClick(event) {
 
 export function isCloseTriggerClick(event) {
   return Boolean(event.target?.closest?.('.writemate-close'));
+}
+
+function describeTarget(target) {
+  if (!target) return null;
+  return {
+    tagName: target.tagName,
+    id: target.id,
+    className: String(target.className ?? ''),
+  };
 }
 
 function clamp(value, min, max) {

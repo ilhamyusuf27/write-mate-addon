@@ -3,6 +3,7 @@ import * as promptBuilder from '../services/PromptBuilder.js';
 import { FloatingButton } from '../ui/FloatingButton.js';
 import { ActionMenu } from '../ui/ActionMenu.js';
 import * as floatingVisibility from '../ui/FloatingVisibility.js';
+import { createFloatingDismissalTracker } from '../ui/FloatingDismissal.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
 
@@ -10,6 +11,7 @@ const VIEWPORT_MARGIN = 12;
 const UI_GAP = 8;
 const CLICK_DEBOUNCE_MS = 500;
 const ROUTE_CHECK_INTERVAL_MS = 250;
+const DEBUG_PREFIX = '[WriteMate floating]';
 
 let activeElement = null;
 let floatingButton;
@@ -19,6 +21,7 @@ let currentRequestId = null;
 let isRunning = false;
 let lastClickAt = 0;
 let lastLocationHref = location.href;
+const floatingDismissal = createFloatingDismissalTracker();
 
 initialize();
 
@@ -26,7 +29,11 @@ function initialize() {
   floatingButton = new FloatingButton({
     onPrimary: () => runPrimaryAction(),
     onMenu: () => toggleActionMenu(),
-    onClose: () => hideFloatingUi(),
+    onClose: () => {
+      console.log(DEBUG_PREFIX, 'onClose-callback');
+      floatingDismissal.dismiss(activeElement);
+      hideFloatingUi('close-button');
+    },
     logoUrl: runtimeApi.runtime.getURL('icons/logo.png'),
   });
   floatingButton.mount();
@@ -83,6 +90,12 @@ async function refreshSettings() {
 function onFocusIn(event) {
   if (isWriteMateUi(event.target)) return;
   if (!editable?.canAssistElement(event.target)) return;
+  if (floatingDismissal.shouldSuppress(event.target)) {
+    console.log(DEBUG_PREFIX, 'focusin-suppressed-after-close', { target: describeTarget(event.target) });
+    activeElement = event.target;
+    return;
+  }
+  floatingDismissal.clearIfDifferent(event.target);
   activeElement = event.target;
   if (!shouldShowForCurrentPage()) return;
   positionActiveUi();
@@ -97,14 +110,23 @@ function onFocusOut(event) {
 }
 
 function onPointerDown(event) {
-  if (floatingVisibility.shouldHideFloatingUi({ target: event.target, editable })) hideFloatingUi();
+  if (floatingVisibility.shouldHideFloatingUi({ target: event.target, editable })) hideFloatingUi('outside-pointer');
 }
 
-function hideFloatingUi() {
+function hideFloatingUi(reason = 'unspecified') {
+  console.log(DEBUG_PREFIX, 'hideFloatingUi', {
+    reason,
+    activeElement: describeTarget(activeElement),
+    buttonHiddenBefore: floatingButton?.element?.hidden,
+  });
   activeElement = null;
   floatingButton.hide();
   actionMenu.hide();
   document.getElementById('writemate-dialog')?.remove();
+  console.log(DEBUG_PREFIX, 'hideFloatingUi-complete', {
+    reason,
+    buttonHiddenAfter: floatingButton?.element?.hidden,
+  });
 }
 
 function observeActiveElementRemoval() {
@@ -298,6 +320,16 @@ function positionDialog(dialog, anchorRect) {
 
 function isWriteMateUi(target) {
   return floatingVisibility?.isWriteMateUiTarget(target) ?? false;
+}
+
+function describeTarget(target) {
+  if (!target) return null;
+  return {
+    tagName: target.tagName,
+    id: target.id,
+    className: String(target.className ?? ''),
+    isConnected: target.isConnected,
+  };
 }
 
 function clamp(value, min, max) {
