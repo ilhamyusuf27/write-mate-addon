@@ -1,5 +1,5 @@
 import { createCloseButton, renderOnboarding, renderPopup } from '../ui/Popup.js';
-import { getProviderToken, maskToken } from '../services/Storage.js';
+import { getProviderLabel, getProviderToken, getProviderTokenKey, maskToken } from '../services/Storage.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
 
@@ -35,6 +35,7 @@ function renderProviderStep() {
     providers: [
       { id: 'openrouter', label: 'OpenRouter (Recommended)' },
       { id: 'openai', label: 'OpenAI' },
+      { id: 'sumopod', label: 'SumoPod' },
     ],
     onContinue: renderKeyStep,
   });
@@ -54,7 +55,7 @@ function createBrand(title) {
 }
 
 function renderKeyStep(provider) {
-  const providerLabel = provider === 'openrouter' ? 'OpenRouter' : 'OpenAI';
+  const providerLabel = getProviderLabel(provider);
   document.body.replaceChildren();
 
   const main = document.createElement('main');
@@ -85,9 +86,7 @@ function renderKeyStep(provider) {
     event.preventDefault();
     status.textContent = 'Validating…';
     const token = tokenInput.value.trim();
-    const patch = provider === 'openrouter'
-      ? { provider, openRouterToken: token }
-      : { provider, openaiToken: token };
+    const patch = { provider, [getProviderTokenKey(provider)]: token };
     try {
       await sendMessage({ type: 'WRITEMATE_VALIDATE_PROVIDER', settings: patch });
       renderConnectedStep();

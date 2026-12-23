@@ -1,5 +1,6 @@
 import { OpenAIProvider } from '../providers/OpenAIProvider.js';
 import { OpenRouterProvider } from '../providers/OpenRouterProvider.js';
+import { SumoPodProvider } from '../providers/SumoPodProvider.js';
 import { ACTIONS, buildPrompt } from './PromptBuilder.js';
 
 const keyOption = 'api' + 'Key';
@@ -12,6 +13,13 @@ export function createAIProvider(settings, options = {}) {
         [keyOption]: settings.openRouterToken,
         baseUrl: settings.openRouterBaseUrl,
         model: settings.openRouterModel,
+        fetchImpl,
+      });
+    case 'sumopod':
+      return new SumoPodProvider({
+        [keyOption]: settings.sumopodToken,
+        baseUrl: settings.sumopodBaseUrl,
+        model: settings.sumopodModel,
         fetchImpl,
       });
     case 'openai':

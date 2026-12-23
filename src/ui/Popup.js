@@ -1,3 +1,5 @@
+import { getProviderLabel, getProviderModel } from '../services/Storage.js';
+
 function clearBody() {
   document.body.replaceChildren();
 }
@@ -51,8 +53,8 @@ function createDefinition(label, value) {
 }
 
 export function renderPopup({ settings, maskedToken, connected, onEdit, onSettings }) {
-  const providerLabel = settings.provider === 'openrouter' ? 'OpenRouter' : 'OpenAI';
-  const model = settings.provider === 'openrouter' ? settings.openRouterModel : settings.openaiModel;
+  const providerLabel = getProviderLabel(settings.provider);
+  const model = getProviderModel(settings);
 
   clearBody();
   const main = document.createElement('main');

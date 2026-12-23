@@ -69,11 +69,15 @@ Implemented providers:
   - Default model: `openai/gpt-5-mini`
 - OpenAI
   - Default model: `gpt-4.1-mini`
+- SumoPod
+  - Default base URL: `https://ai.sumopod.com/v1`
+  - Default model: `gpt-4o-mini` (set any model your SumoPod account offers)
 
 Provider code lives in:
 
 - `src/providers/OpenAIProvider.js`
 - `src/providers/OpenRouterProvider.js`
+- `src/providers/SumoPodProvider.js`
 - `src/services/AIService.js`
 
 ## Extension popup
@@ -103,9 +107,10 @@ The settings page includes:
 - Provider
   - OpenAI
   - OpenRouter
+  - SumoPod
   - API key
   - Model
-  - OpenRouter base URL
+  - OpenRouter / SumoPod base URL
 - Prompt Settings
   - Default action
   - Default translation language
@@ -125,6 +130,7 @@ src/
   providers/
     OpenAIProvider.js
     OpenRouterProvider.js
+    SumoPodProvider.js
   services/
     AIService.js
     PromptBuilder.js

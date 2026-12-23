@@ -51,6 +51,9 @@ async function loadSettings() {
   setValue('openrouter-token', settings.openRouterToken);
   setValue('openrouter-base-url', settings.openRouterBaseUrl);
   setValue('openrouter-model', settings.openRouterModel);
+  setValue('sumopod-token', settings.sumopodToken);
+  setValue('sumopod-base-url', settings.sumopodBaseUrl);
+  setValue('sumopod-model', settings.sumopodModel);
   setValue('default-action', settings.defaultAction);
   setValue('default-translation-language', settings.defaultTranslationLanguage);
   setValue('ignored-websites', (settings.ignoredWebsites ?? []).join('\n'));
@@ -73,6 +76,9 @@ form.addEventListener('submit', async (event) => {
         openRouterToken: field('openrouter-token').value.trim(),
         openRouterBaseUrl: field('openrouter-base-url').value.trim() || 'https://openrouter.ai/api/v1',
         openRouterModel: field('openrouter-model').value.trim() || 'openai/gpt-5-mini',
+        sumopodToken: field('sumopod-token').value.trim(),
+        sumopodBaseUrl: field('sumopod-base-url').value.trim() || 'https://ai.sumopod.com/v1',
+        sumopodModel: field('sumopod-model').value.trim() || 'gpt-4o-mini',
         defaultAction: field('default-action').value,
         defaultTranslationLanguage: field('default-translation-language').value,
         ignoredWebsites: field('ignored-websites').value.split('\n').map((site) => site.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '')).filter(Boolean),

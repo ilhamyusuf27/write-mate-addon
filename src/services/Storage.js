@@ -13,8 +13,21 @@ export const DEFAULT_SETTINGS = Object.freeze({
   defaultTranslationLanguage: 'English',
   ignoredWebsites: [],
   recentUsage: [],
+  sumopodToken: '',
+  sumopodBaseUrl: 'https://ai.sumopod.com/v1',
+  sumopodModel: 'gpt-4o-mini',
   onboardingComplete: false,
 });
+
+const PROVIDERS = Object.freeze({
+  openrouter: { label: 'OpenRouter', tokenKey: 'openRouterToken', modelKey: 'openRouterModel' },
+  openai: { label: 'OpenAI', tokenKey: 'openaiToken', modelKey: 'openaiModel' },
+  sumopod: { label: 'SumoPod', tokenKey: 'sumopodToken', modelKey: 'sumopodModel' },
+});
+
+function providerInfo(provider) {
+  return PROVIDERS[provider] ?? PROVIDERS.openai;
+}
 
 export function normalizeSettings(settings = {}) {
   return {
@@ -25,17 +38,28 @@ export function normalizeSettings(settings = {}) {
     openRouterToken: settings.openRouterToken ?? settings.openRouterApiKey ?? DEFAULT_SETTINGS.openRouterToken,
     openRouterBaseUrl: settings.openRouterBaseUrl ?? DEFAULT_SETTINGS.openRouterBaseUrl,
     openRouterModel: settings.openRouterModel ?? DEFAULT_SETTINGS.openRouterModel,
+    sumopodToken: settings.sumopodToken ?? DEFAULT_SETTINGS.sumopodToken,
+    sumopodBaseUrl: settings.sumopodBaseUrl ?? DEFAULT_SETTINGS.sumopodBaseUrl,
+    sumopodModel: settings.sumopodModel ?? DEFAULT_SETTINGS.sumopodModel,
     ignoredWebsites: Array.isArray(settings.ignoredWebsites) ? settings.ignoredWebsites : [],
     recentUsage: Array.isArray(settings.recentUsage) ? settings.recentUsage.slice(0, 5) : [],
   };
 }
 
+export function getProviderLabel(provider) {
+  return providerInfo(provider).label;
+}
+
+export function getProviderTokenKey(provider) {
+  return providerInfo(provider).tokenKey;
+}
+
 export function getProviderToken(settings) {
-  return settings.provider === 'openrouter' ? settings.openRouterToken : settings.openaiToken;
+  return settings[providerInfo(settings.provider).tokenKey];
 }
 
 export function getProviderModel(settings) {
-  return settings.provider === 'openrouter' ? settings.openRouterModel : settings.openaiModel;
+  return settings[providerInfo(settings.provider).modelKey];
 }
 
 export function maskToken(value) {

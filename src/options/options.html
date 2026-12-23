@@ -35,6 +35,7 @@
             <select id="provider">
               <option value="openrouter">OpenRouter</option>
               <option value="openai">OpenAI</option>
+              <option value="sumopod">SumoPod</option>
             </select>
           </label>
           <fieldset>
@@ -47,6 +48,12 @@
             <legend>OpenAI</legend>
             <label>API Key<input id="openai-token" type="password" autocomplete="off" placeholder="sk-..."></label>
             <label>Model<input id="openai-model" type="text" placeholder="gpt-4.1-mini"></label>
+          </fieldset>
+          <fieldset>
+            <legend>SumoPod</legend>
+            <label>API Key<input id="sumopod-token" type="password" autocomplete="off" placeholder="sk-..."></label>
+            <label>Base URL<input id="sumopod-base-url" type="url" placeholder="https://ai.sumopod.com/v1"></label>
+            <label>Model<input id="sumopod-model" type="text" placeholder="gpt-4o-mini"></label>
           </fieldset>
         </section>
 
