@@ -1,3 +1,5 @@
+import { aiPunctuationRules, promptRuleFor } from './AiPunctuation.js';
+
 export const ACTIONS = Object.freeze({
   GRAMMAR: 'grammar',
   IMPROVE: 'improve',
@@ -129,6 +131,9 @@ export function buildPrompt({ action = ACTIONS.GRAMMAR, text, targetLanguage, cu
   } else {
     instructions = ACTION_PROMPTS[normalizedAction];
   }
+
+  const punctuationRule = promptRuleFor(aiPunctuationRules({ action: normalizedAction, text: sourceText, targetLanguage, customPrompt }));
+  if (punctuationRule) instructions = [...instructions.slice(0, -1), punctuationRule, instructions.at(-1)];
 
   return `${instructions.join('\n')}\n\nText:\n${sourceText}`;
 }

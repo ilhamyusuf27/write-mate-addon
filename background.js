@@ -34483,6 +34483,37 @@ function hostPermissionFor(baseUrl) {
   }
 }
 
+// src/services/AiPunctuation.js
+var CJK_LANGUAGES = /* @__PURE__ */ new Set(["Japanese", "Chinese", "Korean"]);
+var DASH_IN_SOURCE = /[—–]|\s--\s/;
+function aiPunctuationRules({ action, text = "", targetLanguage, customPrompt = "" } = {}) {
+  if (action === "translate" && CJK_LANGUAGES.has(targetLanguage)) return { semicolons: false, dashes: false };
+  const prompt = String(customPrompt).toLowerCase();
+  return {
+    semicolons: !String(text).includes(";") && !prompt.includes("semicolon"),
+    dashes: !DASH_IN_SOURCE.test(String(text)) && !prompt.includes("dash")
+  };
+}
+function promptRuleFor(rules) {
+  if (rules.semicolons && rules.dashes) return "Do not use semicolons or em dashes. Use commas, periods or separate sentences instead.";
+  if (rules.semicolons) return "Do not use semicolons. Use commas, periods or separate sentences instead.";
+  if (rules.dashes) return "Do not use em dashes. Use commas, periods or separate sentences instead.";
+  return null;
+}
+function removeAiPunctuation(output, rules) {
+  let result = String(output ?? "");
+  if (rules.dashes) {
+    result = result.replace(/^([ \t]*)[—–][ \t]*/gm, "$1- ").replace(/[ \t]*—[ \t]*/g, ", ").replace(/[ \t]+(?:–|--)[ \t]+/g, ", ");
+  }
+  if (rules.semicolons) {
+    result = result.replace(/;[ \t]+(\p{L})/gu, (_match, letter) => `. ${letter.toUpperCase()}`).replace(/;[ \t]*$/gm, ".").replace(/;/g, ",");
+  }
+  if (rules.dashes || rules.semicolons) {
+    result = result.replace(/,[ \t]*([.,!?:])/g, "$1").replace(/^([ \t]*), /gm, "$1");
+  }
+  return result;
+}
+
 // src/services/PromptBuilder.js
 var ACTIONS = Object.freeze({
   GRAMMAR: "grammar",
@@ -34588,6 +34619,8 @@ function buildPrompt({ action = ACTIONS.GRAMMAR, text, targetLanguage, customPro
   } else {
     instructions = ACTION_PROMPTS[normalizedAction];
   }
+  const punctuationRule = promptRuleFor(aiPunctuationRules({ action: normalizedAction, text: sourceText, targetLanguage, customPrompt }));
+  if (punctuationRule) instructions = [...instructions.slice(0, -1), punctuationRule, instructions.at(-1)];
   return `${instructions.join("\n")}
 
 Text:
@@ -34643,7 +34676,8 @@ function createAIProvider(settings, options = {}) {
 async function generateText({ action = ACTIONS.GRAMMAR, text, targetLanguage, customPrompt, settings, signal }, options = {}) {
   const provider = createAIProvider(settings, options);
   const prompt = buildPrompt({ action, text, targetLanguage, customPrompt });
-  return provider.generate(prompt, { signal });
+  const output = await provider.generate(prompt, { signal });
+  return removeAiPunctuation(output, aiPunctuationRules({ action: normalizeAction(action), text, targetLanguage, customPrompt }));
 }
 
 // src/services/Storage.js

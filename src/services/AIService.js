@@ -4,7 +4,8 @@ import { SumoPodProvider } from '../providers/SumoPodProvider.js';
 import { AnthropicProvider } from '../providers/AnthropicProvider.js';
 import { OpenAICompatibleProvider } from '../providers/OpenAICompatibleProvider.js';
 import { getCustomPreset } from '../providers/presets.js';
-import { ACTIONS, buildPrompt } from './PromptBuilder.js';
+import { ACTIONS, buildPrompt, normalizeAction } from './PromptBuilder.js';
+import { aiPunctuationRules, removeAiPunctuation } from './AiPunctuation.js';
 
 const keyOption = 'api' + 'Key';
 
@@ -56,5 +57,6 @@ export function createAIProvider(settings, options = {}) {
 export async function generateText({ action = ACTIONS.GRAMMAR, text, targetLanguage, customPrompt, settings, signal }, options = {}) {
   const provider = createAIProvider(settings, options);
   const prompt = buildPrompt({ action, text, targetLanguage, customPrompt });
-  return provider.generate(prompt, { signal });
+  const output = await provider.generate(prompt, { signal });
+  return removeAiPunctuation(output, aiPunctuationRules({ action: normalizeAction(action), text, targetLanguage, customPrompt }));
 }
