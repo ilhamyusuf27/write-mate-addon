@@ -8,7 +8,8 @@
     "lint:manifest": "node scripts/validate-manifest.mjs",
     "verify": "npm test && npm run lint:manifest",
     "build": "npx esbuild src/content/content-script.js --bundle --outfile=content.js",
-    "build:chrome": "npm run build && node scripts/build-chrome.mjs"
+    "build:chrome": "npm run build && node scripts/build-chrome.mjs",
+    "version": "node scripts/sync-version.mjs && git add manifest.json"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"

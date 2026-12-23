@@ -184,6 +184,24 @@ npm run verify
 
 You can also load the project root directly. It works, but Chromium will list warnings for the Firefox-only keys (`browser_specific_settings`, `background.scripts`).
 
+## Releasing
+
+CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests. It rebuilds `content.js` and fails if the committed bundle is stale, runs the tests and manifest check, and builds the Chromium package.
+
+To publish a new version:
+
+```bash
+npm version patch        # or minor / major: bumps package.json + manifest.json, commits, tags vX.Y.Z
+git push --follow-tags
+```
+
+The tag starts `.github/workflows/release.yml`. It checks that the tag matches `manifest.json` and `package.json`, builds and tests, and then creates a GitHub Release with two attachments:
+
+- `writemate-firefox-X.Y.Z.zip`
+- `writemate-chrome-X.Y.Z.zip` (unzip it and use **Load unpacked**)
+
+Run `npm run build` and commit `content.js` before bumping, or CI will fail on a stale bundle.
+
 ## Notes
 
 The original PRD discussed reusing a ChatGPT web session. The current implementation intentionally uses official API-compatible provider calls instead because they are more reliable for an extension. Provider logic is isolated so additional providers such as Anthropic, Gemini, Ollama, or LM Studio can be added later.

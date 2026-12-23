@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: lts/*
+          cache: npm
+
+      - run: npm ci
+
+      - name: Build content script
+        run: npm run build
+
+      - name: Check committed content.js is up to date
+        run: |
+          if ! git diff --quiet -- content.js; then
+            echo "::error file=content.js::content.js is out of date. Run 'npm run build' and commit the result."
+            git diff --stat -- content.js
+            exit 1
+          fi
+
+      - name: Test and validate manifest
+        run: npm run verify
+
+      - name: Build Chromium package
+        run: node scripts/build-chrome.mjs
