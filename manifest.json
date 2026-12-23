@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "WriteMate",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Improve, rewrite, and translate text directly inside editable fields.",
   "icons": {
     "48": "icons/icon-48.png",

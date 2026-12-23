@@ -1,6 +1,6 @@
 {
   "name": "writemate-firefox-extension",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "Firefox and Chromium writing assistant extension MVP",
   "type": "module",
   "scripts": {
