@@ -11,6 +11,7 @@ A floating button appears next to any text field. Click it and your text is fixe
 ![Manifest V3](https://img.shields.io/badge/Manifest-V3-4f46e5)
 ![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)
 ![Chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge%20%2F%20Brave-supported-4285F4?logo=googlechrome&logoColor=white)
+![License: MIT](https://img.shields.io/badge/License-MIT-yellow)
 ![Providers](https://img.shields.io/badge/AI-Claude%20·%20OpenAI%20·%20Gemini%20·%20Groq%20·%20Ollama%20·%20more-10b981)
 
 [Install](#-install) · [How to use](#-how-to-use) · [Features](#-features) · [Providers](#-ai-providers) · [Development](#-development)
@@ -205,3 +206,7 @@ The tag starts the release workflow. It checks that the tag matches the manifest
 ## 📝 Notes
 
 The original PRD considered reusing a ChatGPT web session. WriteMate uses official, API-compatible provider calls instead, because they're far more reliable inside an extension. Provider logic is isolated, so new providers are usually one preset entry or one small provider class.
+
+## 📄 License
+
+[MIT](LICENSE) © 2026 Ilham Yusuf Alghani
