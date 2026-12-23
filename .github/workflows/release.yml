@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0 # full history and tags, for release notes
 
       - uses: actions/setup-node@v4
         with:
@@ -44,11 +46,14 @@ jobs:
           (cd dist/chrome && zip -r "../../release/writemate-chrome-${VERSION}.zip" . -x '*.DS_Store')
           ls -l release
 
+      - name: Write release notes
+        run: node scripts/release-notes.mjs "$GITHUB_REF_NAME" > release-notes.md
+
       - name: Create GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release create "$GITHUB_REF_NAME" release/*.zip \
             --title "WriteMate $VERSION" \
-            --generate-notes \
+            --notes-file release-notes.md \
             --verify-tag
