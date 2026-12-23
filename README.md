@@ -1,207 +1,186 @@
+<div align="center">
+
+<img src="icons/logo.png" alt="WriteMate logo" width="112" height="112">
+
 # WriteMate
 
+**Fix, rewrite and translate text right where you type, in one click.**
+
+A floating button appears next to any text field. Click it and your text is fixed in place, with no copy-pasting into a chat window.
+
+![Manifest V3](https://img.shields.io/badge/Manifest-V3-4f46e5)
+![Firefox](https://img.shields.io/badge/Firefox-140%2B-FF7139?logo=firefoxbrowser&logoColor=white)
+![Chrome](https://img.shields.io/badge/Chrome%20%2F%20Edge%20%2F%20Brave-supported-4285F4?logo=googlechrome&logoColor=white)
+![Providers](https://img.shields.io/badge/AI-OpenRouter%20·%20OpenAI%20·%20SumoPod-10b981)
+
+[Install](#-install) · [How to use](#-how-to-use) · [Features](#-features) · [Providers](#-ai-providers) · [Development](#-development)
+
+<br>
+
+<img src="docs/images/demo-quick-fix.gif" alt="Clicking the WriteMate Fix button corrects the grammar of an email draft in place" width="760">
+
+</div>
+
+---
+
+## ✨ Highlights
+
+- **One click:** focus a field and press **Fix**, and the corrected text replaces the original.
+- **Works almost anywhere:** textareas, text inputs, `contenteditable` and rich-text editors.
+- **More than grammar:** improve, make it professional or casual, shorter or longer, translate to 9 languages, or run your own prompt.
+- **Bring your own AI:** OpenRouter, OpenAI or SumoPod, with your own API key and model.
+- **Safe by default:** never runs on password, OTP, credit-card, hidden, read-only or disabled fields.
+- **Keyboard friendly:** press <kbd>Alt</kbd> + <kbd>Enter</kbd> to fix the focused field without touching the mouse.
+
+## 📦 Install
+
+Download the latest zip for your browser from the [**Releases page**](../../releases/latest).
+
+<details open>
+<summary><b>Chrome, Edge, Brave, Opera, Vivaldi</b></summary>
+
+1. Download `writemate-chrome-X.Y.Z.zip` and unzip it.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+3. Turn on **Developer mode** (top right).
+4. Click **Load unpacked** and select the unzipped folder.
+5. Pin WriteMate from the puzzle-piece menu so the icon stays in the toolbar.
+
+</details>
+
+<details>
+<summary><b>Firefox</b></summary>
+
+1. Download `writemate-firefox-X.Y.Z.zip`.
+2. Open `about:debugging#/runtime/this-firefox`.
+3. Click **Load Temporary Add-on…** and select the zip.
+
+> The Firefox build is not signed by Mozilla yet, so Firefox removes it when the browser restarts.
+
+</details>
+
+## 🚀 How to use
+
+### 1. Connect an AI provider
+
+Click the WriteMate icon in the toolbar. The first time, it asks you to pick a provider and paste an API key, then checks that the key works. After that, the popup shows your connection, model and recent activity.
+
 <p align="center">
-  <img src="icons/logo.png" alt="WriteMate logo" width="128" height="128">
+  <img src="docs/images/popup.png" alt="WriteMate popup showing a connected OpenRouter provider, model and recent usage" width="320">
 </p>
 
-WriteMate is a Manifest V3 writing assistant extension for Firefox and Chromium-based browsers (Chrome, Edge, Brave, Opera, Vivaldi). It shows a small floating button beside editable fields and fixes writing in-place with one click.
+### 2. Click into any text field
 
-## Current UX
+The **Fix** button appears beside the field you're typing in. It hides again when you click away, and **×** closes it.
 
-- Focus any supported editable field.
-- A floating WriteMate button appears beside the field.
-- Click the main button to run the default Grammar Fix immediately.
-- The extension reads the current text, sends it to the background service worker, calls the selected AI provider, and automatically replaces the original text.
-- A short success state (`✓ Fixed`) is shown after replacement.
-- Click the arrow/right-side button area or right-click the button to open secondary actions.
-- The floating UI hides when focus/pointer moves outside editable fields and WriteMate UI.
+<p align="center">
+  <img src="docs/images/floating-button.png" alt="The floating WriteMate Fix button next to an email draft" width="760">
+</p>
 
-## Supported fields
+### 3. Press Fix, or choose another action
 
-WriteMate detects:
+- **Fix** (or <kbd>Alt</kbd> + <kbd>Enter</kbd>) runs a grammar fix and replaces the text. The button shows `Fixing…` and then `✓ Fixed`.
+- The **⌄ arrow** (or a right-click on the button) opens every other action.
 
-- `textarea`
-- text-like inputs: `text`, `search`, `email`, `url`, `tel`
-- `contenteditable`
-- rich text textbox roles
+<p align="center">
+  <img src="docs/images/action-menu.png" alt="The WriteMate action menu: Grammar Fix, Improve Writing, Professional, Casual, Shorter, Longer, Translate, Custom Prompt" width="760">
+</p>
 
-It ignores sensitive or unsafe fields such as password, OTP, credit card, hidden, readonly, and disabled inputs.
+### 4. Translate in place
 
-## Writing actions
+Choose **Translate…**, pick a language and the text is replaced with the translation.
 
-Primary action:
+<p align="center">
+  <img src="docs/images/demo-translate.gif" alt="Opening the menu, choosing Translate, picking Indonesian and getting the translated email" width="760">
+</p>
 
-- Grammar Fix
+## 🧰 Features
 
-Secondary menu actions:
+| Action | What it does |
+| --- | --- |
+| **Grammar Fix** | Corrects grammar, spelling and punctuation. This is the default for the Fix button. |
+| **Improve Writing** | Improves clarity and flow while keeping your meaning and tone. |
+| **Professional** | Rewrites in a polished, professional tone. |
+| **Casual** | Rewrites in a natural, relaxed tone. |
+| **Shorter** | Makes the text more concise. |
+| **Longer** | Expands the text with helpful detail. |
+| **Translate…** | English, Indonesian, Dutch, German, French, Spanish, Japanese, Chinese, Korean. |
+| **Custom Prompt…** | Runs your own instruction, e.g. *"turn this into bullet points"*. |
 
-- Grammar Fix
-- Improve Writing
-- Professional
-- Casual
-- Shorter
-- Longer
-- Translate…
-- Custom Prompt…
+**Supported fields:** `textarea`; `text`, `search`, `email`, `url` and `tel` inputs; `contenteditable`; and rich-text `role="textbox"` editors.
 
-Translate opens a small popup with these languages:
+**Never touched:** password, OTP, credit-card, hidden, read-only and disabled fields.
 
-- English
-- Indonesian
-- Dutch
-- German
-- French
-- Spanish
-- Japanese
-- Chinese
-- Korean
+## 🤖 AI providers
 
-Custom Prompt opens a small prompt modal and replaces the original text automatically after running.
+| Provider | Default base URL | Default model |
+| --- | --- | --- |
+| **OpenRouter** *(recommended)* | `https://openrouter.ai/api/v1` | `openai/gpt-5-mini` |
+| **OpenAI** | `https://api.openai.com/v1` | `gpt-4.1-mini` |
+| **SumoPod** | `https://ai.sumopod.com/v1` | `gpt-4o-mini` (use any model your account offers) |
 
-## AI providers
+🔒 Only the background script calls the AI provider. Your API key stays in the extension's local storage and is never exposed to the web pages you visit. Text is only sent to the provider you choose, and only when you run an action.
 
-Provider calls are handled only in the background script. API keys are stored in `browser.storage.local` and are never exposed to content scripts.
+## ⚙️ Settings
 
-Implemented providers:
+Open them from the popup with **Open Settings**.
 
-- OpenRouter
-  - Default base URL: `https://openrouter.ai/api/v1`
-  - Default model: `openai/gpt-5-mini`
-- OpenAI
-  - Default model: `gpt-4.1-mini`
-- SumoPod
-  - Default base URL: `https://ai.sumopod.com/v1`
-  - Default model: `gpt-4o-mini` (set any model your SumoPod account offers)
+- **General:** enable or disable the extension, dark mode, show the floating button, button position.
+- **Provider:** pick a provider and set its API key, model and (for OpenRouter and SumoPod) base URL.
+- **Prompt settings:** default action and default translation language.
+- **Ignored websites:** domains where the button never appears.
+- **Keyboard shortcut:** <kbd>Alt</kbd> + <kbd>Enter</kbd>.
 
-Provider code lives in:
+<details>
+<summary><b>Screenshot of the settings page</b></summary>
+<br>
+<p align="center">
+  <img src="docs/images/settings.png" alt="WriteMate settings page with General and Provider sections" width="640">
+</p>
+</details>
 
-- `src/providers/OpenAIProvider.js`
-- `src/providers/OpenRouterProvider.js`
-- `src/providers/SumoPodProvider.js`
-- `src/services/AIService.js`
+## 🛠 Development
 
-## Extension popup
+```bash
+npm install
+npm run build          # bundle the content script into content.js
+npm run verify         # tests + manifest check
+npm run build:chrome   # Chromium-ready copy in dist/chrome
+```
 
-Clicking the toolbar icon opens the WriteMate popup. It shows:
+**Run from source:**
 
-- connection status
-- selected provider
-- current model
-- masked API key
-- recent usage
-- Edit
-- Open Settings
-- About
+- **Firefox:** in `about:debugging#/runtime/this-firefox`, click **Load Temporary Add-on…** and pick this repo's `manifest.json`.
+- **Chromium:** run `npm run build:chrome`, then **Load unpacked** on `dist/chrome`. You can load the repo root directly, but Chromium will warn about the Firefox-only manifest keys.
 
-If no API key is configured, the popup shows onboarding instead of opening Settings automatically.
-
-## Settings
-
-The settings page includes:
-
-- General
-  - Enable extension
-  - Dark mode
-  - Show floating button
-  - Button position
-- Provider
-  - OpenAI
-  - OpenRouter
-  - SumoPod
-  - API key
-  - Model
-  - OpenRouter / SumoPod base URL
-- Prompt Settings
-  - Default action
-  - Default translation language
-- Ignored Websites
-- Keyboard Shortcut: `Alt+Enter`
-- Future: Sync settings
-
-## Project structure
+<details>
+<summary><b>Project structure</b></summary>
 
 ```text
 src/
-  background.js
-  content/
-    content-script.js
-    content.css
-    editable.js
-  providers/
-    OpenAIProvider.js
-    OpenRouterProvider.js
-    SumoPodProvider.js
-  services/
-    AIService.js
-    PromptBuilder.js
-    Storage.js
-  ui/
-    ActionMenu.js
-    FloatingButton.js
-    FloatingVisibility.js
-    Popup.js
-  popup/
-    popup.html
-    popup.js
-    popup.css
-  options/
-    options.html
-    options.js
-    options.css
-  settings/
-    OptionsPage.js
-tests/
-  *.test.mjs
-  editable.test.js
+  background.js            # message handling + provider calls
+  content/                 # floating UI, editable-field detection (bundled into content.js)
+  providers/               # OpenAI, OpenRouter, SumoPod
+  services/                # AIService, PromptBuilder, Storage
+  ui/                      # FloatingButton, ActionMenu, Popup
+  popup/  options/  settings/
+scripts/                   # build-chrome, release-notes, sync-version, validate-manifest
+tests/                     # node --test suites
+docs/images/               # README screenshots and GIFs
 ```
 
-## Local verification
+</details>
 
-```bash
-npm run build
-npm test
-npm run lint:manifest
-npm run verify
-```
+### Releasing
 
-## Load in Firefox
-
-1. Open `about:debugging#/runtime/this-firefox`.
-2. Click `Load Temporary Add-on...`.
-3. Select this project's `manifest.json`.
-4. Click the WriteMate toolbar icon.
-5. Choose a provider and enter an API key if onboarding appears.
-6. Focus a textarea, text input, or supported rich text editor on a normal web page.
-7. Click the floating WriteMate button to fix text in one click.
-
-## Load in Chrome / Edge / other Chromium browsers
-
-1. Run `npm run build:chrome`. This writes a Chromium-ready copy to `dist/chrome` without the Firefox-only manifest keys.
-2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
-3. Turn on **Developer mode**.
-4. Click **Load unpacked** and select the `dist/chrome` folder.
-5. Pin WriteMate from the extensions menu and set up a provider as above.
-
-You can also load the project root directly. It works, but Chromium will list warnings for the Firefox-only keys (`browser_specific_settings`, `background.scripts`).
-
-## Releasing
-
-CI (`.github/workflows/ci.yml`) runs on every push to `main` and on pull requests. It rebuilds `content.js` and fails if the committed bundle is stale, runs the tests and manifest check, and builds the Chromium package.
-
-To publish a new version:
+CI runs on every push to `main` and on pull requests. It checks that the committed `content.js` is up to date, runs the tests and the manifest check, and builds the Chromium package.
 
 ```bash
 npm version patch        # or minor / major: bumps package.json + manifest.json, commits, tags vX.Y.Z
 git push --follow-tags
 ```
 
-The tag starts `.github/workflows/release.yml`. It checks that the tag matches `manifest.json` and `package.json`, builds and tests, and then creates a GitHub Release with two attachments:
+The tag starts the release workflow. It checks that the tag matches the manifest version, then publishes a GitHub Release with `writemate-firefox-X.Y.Z.zip` and `writemate-chrome-X.Y.Z.zip`. The release notes come from the commit messages since the previous tag (`feat:` → Features, `fix:` → Fixes). Run `npm run build` and commit `content.js` before bumping, or CI will fail.
 
-- `writemate-firefox-X.Y.Z.zip`
-- `writemate-chrome-X.Y.Z.zip` (unzip it and use **Load unpacked**)
+## 📝 Notes
 
-Run `npm run build` and commit `content.js` before bumping, or CI will fail on a stale bundle.
-
-## Notes
-
-The original PRD discussed reusing a ChatGPT web session. The current implementation intentionally uses official API-compatible provider calls instead because they are more reliable for an extension. Provider logic is isolated so additional providers such as Anthropic, Gemini, Ollama, or LM Studio can be added later.
+The original PRD considered reusing a ChatGPT web session. WriteMate uses official, API-compatible provider calls instead, because they're far more reliable inside an extension. Provider logic is isolated, so providers such as Anthropic, Gemini, Ollama or LM Studio can be added later.
