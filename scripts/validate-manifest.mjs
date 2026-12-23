@@ -18,5 +18,7 @@ assert.ok(
 );
 assert.ok(manifest.background?.service_worker, 'background.service_worker is required for Chromium');
 assert.ok(manifest.background?.scripts?.includes(manifest.background.service_worker), 'background.scripts is required for Firefox and must match service_worker');
+assert.ok(manifest.host_permissions.includes('https://api.anthropic.com/*'), 'Anthropic host permission is required');
+assert.ok(manifest.optional_host_permissions?.includes('https://*/*'), 'optional host permissions are required for custom base URLs');
 
 console.log('manifest ok');

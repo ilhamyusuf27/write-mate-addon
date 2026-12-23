@@ -36,25 +36,45 @@
               <option value="openrouter">OpenRouter</option>
               <option value="openai">OpenAI</option>
               <option value="sumopod">SumoPod</option>
+              <option value="anthropic">Anthropic (Claude)</option>
+              <option value="custom">Custom (Gemini, Groq, DeepSeek, Ollama…)</option>
             </select>
           </label>
-          <fieldset>
+          <fieldset data-provider="openrouter">
             <legend>OpenRouter</legend>
             <label>API Key<input id="openrouter-token" type="password" autocomplete="off" placeholder="sk-or-v1-xxxxxxxxxxxxxxxx"></label>
             <label>Base URL<input id="openrouter-base-url" type="url" placeholder="https://openrouter.ai/api/v1"></label>
             <label>Model<input id="openrouter-model" type="text" placeholder="openai/gpt-5-mini"></label>
           </fieldset>
-          <fieldset>
+          <fieldset data-provider="openai">
             <legend>OpenAI</legend>
             <label>API Key<input id="openai-token" type="password" autocomplete="off" placeholder="sk-..."></label>
             <label>Model<input id="openai-model" type="text" placeholder="gpt-4.1-mini"></label>
           </fieldset>
-          <fieldset>
+          <fieldset data-provider="sumopod">
             <legend>SumoPod</legend>
             <label>API Key<input id="sumopod-token" type="password" autocomplete="off" placeholder="sk-..."></label>
             <label>Base URL<input id="sumopod-base-url" type="url" placeholder="https://ai.sumopod.com/v1"></label>
             <label>Model<input id="sumopod-model" type="text" placeholder="gpt-4o-mini"></label>
           </fieldset>
+          <fieldset data-provider="anthropic">
+            <legend>Anthropic (Claude)</legend>
+            <label>API Key<input id="anthropic-token" type="password" autocomplete="off" placeholder="sk-ant-..."></label>
+            <label>Model<input id="anthropic-model" type="text" placeholder="claude-opus-5-6"></label>
+            <p class="hint">Get a key at platform.claude.com. Organizations with zero data retention can't call Claude from a browser extension.</p>
+          </fieldset>
+          <fieldset data-provider="custom">
+            <legend>Custom (OpenAI-compatible)</legend>
+            <label>
+              Service
+              <select id="custom-preset"></select>
+            </label>
+            <label>Base URL<input id="custom-base-url" type="url" placeholder="https://api.example.com/v1"></label>
+            <label>API Key<input id="custom-token" type="password" autocomplete="off" placeholder="Not needed for local servers"></label>
+            <label>Model<input id="custom-model" type="text"></label>
+            <p class="hint" id="custom-hint"></p>
+          </fieldset>
+          <p class="hint">Saving a base URL on a new host asks your browser for permission to reach it.</p>
         </section>
 
         <section>

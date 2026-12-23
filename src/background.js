@@ -1,5 +1,6 @@
 import { generateText } from './services/AIService.js';
-import { createStorage, getProviderToken, normalizeSettings } from './services/Storage.js';
+import { createStorage, getProviderBaseUrl, isProviderReady, normalizeSettings } from './services/Storage.js';
+import { hostPermissionFor } from './providers/presets.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
 const storage = createStorage(runtimeApi);
@@ -16,6 +17,8 @@ async function saveSettings(settings) {
 async function rewrite(message) {
   const settings = await getSettings();
   if (!settings.enabled) throw new Error('WriteMate is disabled.');
+
+  await ensureHostPermission(settings);
 
   const requestId = message.requestId ?? crypto.randomUUID?.() ?? String(Date.now());
   activeRequests.get(requestId)?.abort();
@@ -46,10 +49,26 @@ async function recordUsage(action) {
 
 async function validateProvider(settingsPatch) {
   const settings = normalizeSettings({ ...(await getSettings()), ...(settingsPatch ?? {}) });
-  if (!getProviderToken(settings)) throw new Error('Enter an API key first.');
+  if (!isProviderReady(settings)) {
+    throw new Error(settings.provider === 'custom' ? 'Enter a base URL, model and (if needed) API key first.' : 'Enter an API key first.');
+  }
+  await ensureHostPermission(settings);
   await generateText({ action: 'grammar', text: 'This are a test.', settings });
   await saveSettings({ ...settingsPatch, onboardingComplete: true });
   return getSettings();
+}
+
+// Custom base URLs point at hosts the manifest only lists as optional. The settings
+// page asks for them on save; this explains what to do if that was declined.
+async function ensureHostPermission(settings) {
+  const baseUrl = getProviderBaseUrl(settings);
+  if (!baseUrl) return;
+  const origin = hostPermissionFor(baseUrl);
+  if (!origin) throw new Error('The provider base URL is not a valid http(s) URL.');
+  const granted = await runtimeApi.permissions?.contains?.({ origins: [origin] });
+  if (granted === false) {
+    throw new Error(`WriteMate is not allowed to reach ${new URL(baseUrl).hostname} yet. Open WriteMate settings and click Save to allow it.`);
+  }
 }
 
 async function handleMessage(message) {

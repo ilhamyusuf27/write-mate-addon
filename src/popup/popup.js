@@ -1,5 +1,5 @@
 import { createCloseButton, renderOnboarding, renderPopup } from '../ui/Popup.js';
-import { getProviderLabel, getProviderToken, getProviderTokenKey, maskToken } from '../services/Storage.js';
+import { getProviderLabel, getProviderToken, getProviderTokenKey, isProviderReady, maskToken } from '../services/Storage.js';
 
 const runtimeApi = globalThis.browser ?? globalThis.chrome;
 
@@ -16,7 +16,7 @@ function sendMessage(message) {
 
 async function load() {
   const settings = await sendMessage({ type: 'WRITEMATE_GET_SETTINGS' });
-  const connected = Boolean(getProviderToken(settings));
+  const connected = isProviderReady(settings);
   if (!connected && !settings.onboardingComplete) {
     renderProviderStep();
     return;
@@ -25,9 +25,14 @@ async function load() {
     settings,
     connected,
     maskedToken: maskToken(getProviderToken(settings)),
-    onEdit: () => renderKeyStep(settings.provider),
-    onSettings: () => runtimeApi.runtime.openOptionsPage(),
+    onEdit: () => (settings.provider === 'custom' ? openSettings() : renderKeyStep(settings.provider)),
+    onSettings: openSettings,
   });
+}
+
+function openSettings() {
+  runtimeApi.runtime.openOptionsPage();
+  window.close();
 }
 
 function renderProviderStep() {
@@ -36,8 +41,10 @@ function renderProviderStep() {
       { id: 'openrouter', label: 'OpenRouter (Recommended)' },
       { id: 'openai', label: 'OpenAI' },
       { id: 'sumopod', label: 'SumoPod' },
+      { id: 'anthropic', label: 'Anthropic (Claude)' },
+      { id: 'custom', label: 'Other: Gemini, Groq, DeepSeek, Ollama… (opens Settings)' },
     ],
-    onContinue: renderKeyStep,
+    onContinue: (provider) => (provider === 'custom' ? openSettings() : renderKeyStep(provider)),
   });
 }
 
@@ -70,7 +77,7 @@ function renderKeyStep(provider) {
   tokenInput.id = 'token';
   tokenInput.type = 'password';
   tokenInput.autocomplete = 'off';
-  tokenInput.placeholder = provider === 'openrouter' ? 'sk-or-...xxxx' : 'sk-...';
+  tokenInput.placeholder = { openrouter: 'sk-or-...xxxx', anthropic: 'sk-ant-...' }[provider] ?? 'sk-...';
   tokenInput.required = true;
   const submit = document.createElement('button');
   submit.type = 'submit';

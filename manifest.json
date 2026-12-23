@@ -8,10 +8,11 @@
     "96": "icons/icon-96.png"
   },
   "permissions": ["activeTab", "storage", "scripting", "clipboardWrite"],
-  "host_permissions": ["https://api.openai.com/*", "https://openrouter.ai/*", "https://ai.sumopod.com/*"],
+  "host_permissions": ["https://api.openai.com/*", "https://openrouter.ai/*", "https://ai.sumopod.com/*", "https://api.anthropic.com/*"],
+  "optional_host_permissions": ["https://*/*", "http://localhost/*", "http://127.0.0.1/*"],
   "background": {
-    "service_worker": "src/background.js",
-    "scripts": ["src/background.js"],
+    "service_worker": "background.js",
+    "scripts": ["background.js"],
     "type": "module"
   },
   "action": {

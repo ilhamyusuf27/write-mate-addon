@@ -9,7 +9,7 @@ const out = new URL('dist/chrome/', root);
 await rm(out, { recursive: true, force: true });
 await mkdir(out, { recursive: true });
 
-for (const entry of ['content.js', 'icons', 'src']) {
+for (const entry of ['background.js', 'content.js', 'icons', 'src']) {
   await cp(new URL(entry, root), new URL(entry, out), { recursive: true });
 }
 

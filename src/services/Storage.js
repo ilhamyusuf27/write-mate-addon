@@ -1,3 +1,5 @@
+import { getCustomPreset } from '../providers/presets.js';
+
 export const DEFAULT_SETTINGS = Object.freeze({
   enabled: true,
   darkMode: false,
@@ -16,13 +18,21 @@ export const DEFAULT_SETTINGS = Object.freeze({
   sumopodToken: '',
   sumopodBaseUrl: 'https://ai.sumopod.com/v1',
   sumopodModel: 'gpt-4o-mini',
+  anthropicToken: '',
+  anthropicModel: 'claude-opus-5-6',
+  customPreset: 'gemini',
+  customBaseUrl: 'https://generativelanguage.googleapis.com/v1beta/openai',
+  customToken: '',
+  customModel: '',
   onboardingComplete: false,
 });
 
 const PROVIDERS = Object.freeze({
-  openrouter: { label: 'OpenRouter', tokenKey: 'openRouterToken', modelKey: 'openRouterModel' },
+  openrouter: { label: 'OpenRouter', tokenKey: 'openRouterToken', modelKey: 'openRouterModel', baseUrlKey: 'openRouterBaseUrl' },
   openai: { label: 'OpenAI', tokenKey: 'openaiToken', modelKey: 'openaiModel' },
-  sumopod: { label: 'SumoPod', tokenKey: 'sumopodToken', modelKey: 'sumopodModel' },
+  sumopod: { label: 'SumoPod', tokenKey: 'sumopodToken', modelKey: 'sumopodModel', baseUrlKey: 'sumopodBaseUrl' },
+  anthropic: { label: 'Anthropic (Claude)', tokenKey: 'anthropicToken', modelKey: 'anthropicModel' },
+  custom: { label: 'Custom (OpenAI-compatible)', tokenKey: 'customToken', modelKey: 'customModel', baseUrlKey: 'customBaseUrl' },
 });
 
 function providerInfo(provider) {
@@ -41,13 +51,39 @@ export function normalizeSettings(settings = {}) {
     sumopodToken: settings.sumopodToken ?? DEFAULT_SETTINGS.sumopodToken,
     sumopodBaseUrl: settings.sumopodBaseUrl ?? DEFAULT_SETTINGS.sumopodBaseUrl,
     sumopodModel: settings.sumopodModel ?? DEFAULT_SETTINGS.sumopodModel,
+    anthropicToken: settings.anthropicToken ?? DEFAULT_SETTINGS.anthropicToken,
+    anthropicModel: settings.anthropicModel || DEFAULT_SETTINGS.anthropicModel,
+    customPreset: settings.customPreset ?? DEFAULT_SETTINGS.customPreset,
+    customBaseUrl: settings.customBaseUrl ?? DEFAULT_SETTINGS.customBaseUrl,
+    customToken: settings.customToken ?? DEFAULT_SETTINGS.customToken,
+    customModel: settings.customModel ?? DEFAULT_SETTINGS.customModel,
     ignoredWebsites: Array.isArray(settings.ignoredWebsites) ? settings.ignoredWebsites : [],
     recentUsage: Array.isArray(settings.recentUsage) ? settings.recentUsage.slice(0, 5) : [],
   };
 }
 
-export function getProviderLabel(provider) {
+// With settings, the custom provider is named after its preset, e.g. "Groq".
+export function getProviderLabel(provider, settings) {
+  if (provider === 'custom' && settings) {
+    const preset = getCustomPreset(settings.customPreset);
+    return preset.id === 'other' ? 'Custom provider' : preset.label;
+  }
   return providerInfo(provider).label;
+}
+
+export function getProviderBaseUrl(settings) {
+  const key = providerInfo(settings.provider).baseUrlKey;
+  return key ? settings[key] : '';
+}
+
+// Whether the selected provider has what it needs to run. Local servers
+// (Ollama, LM Studio) and "Other" can work without an API key.
+export function isProviderReady(settings) {
+  if (settings.provider === 'custom') {
+    const preset = getCustomPreset(settings.customPreset);
+    return Boolean(settings.customBaseUrl && settings.customModel && (settings.customToken || !preset.keyRequired));
+  }
+  return Boolean(getProviderToken(settings));
 }
 
 export function getProviderTokenKey(provider) {

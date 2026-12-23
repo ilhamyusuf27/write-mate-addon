@@ -21,11 +21,11 @@ jobs:
       - name: Build content script
         run: npm run build
 
-      - name: Check committed content.js is up to date
+      - name: Check committed bundles are up to date
         run: |
-          if ! git diff --quiet -- content.js; then
-            echo "::error file=content.js::content.js is out of date. Run 'npm run build' and commit the result."
-            git diff --stat -- content.js
+          if ! git diff --quiet -- content.js background.js; then
+            echo "::error::content.js or background.js is out of date. Run 'npm run build' and commit the result."
+            git diff --stat -- content.js background.js
             exit 1
           fi
 

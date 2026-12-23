@@ -41,7 +41,7 @@ jobs:
       - name: Package Firefox and Chromium zips
         run: |
           mkdir -p release
-          zip -r "release/writemate-firefox-${VERSION}.zip" manifest.json content.js icons src -x '*.DS_Store'
+          zip -r "release/writemate-firefox-${VERSION}.zip" manifest.json background.js content.js icons src -x '*.DS_Store'
           node scripts/build-chrome.mjs
           (cd dist/chrome && zip -r "../../release/writemate-chrome-${VERSION}.zip" . -x '*.DS_Store')
           ls -l release

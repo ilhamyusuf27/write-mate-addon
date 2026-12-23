@@ -7,11 +7,14 @@
     "test": "node --test",
     "lint:manifest": "node scripts/validate-manifest.mjs",
     "verify": "npm test && npm run lint:manifest",
-    "build": "npx esbuild src/content/content-script.js --bundle --outfile=content.js",
+    "build": "npm run build:content && npm run build:background",
+    "build:content": "esbuild src/content/content-script.js --bundle --outfile=content.js",
+    "build:background": "esbuild src/background.js --bundle --format=esm --outfile=background.js",
     "build:chrome": "npm run build && node scripts/build-chrome.mjs",
     "version": "node scripts/sync-version.mjs && git add manifest.json"
   },
   "devDependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
     "esbuild": "^0.28.1"
   }
 }

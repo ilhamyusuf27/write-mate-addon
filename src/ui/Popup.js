@@ -53,7 +53,7 @@ function createDefinition(label, value) {
 }
 
 export function renderPopup({ settings, maskedToken, connected, onEdit, onSettings }) {
-  const providerLabel = getProviderLabel(settings.provider);
+  const providerLabel = getProviderLabel(settings.provider, settings);
   const model = getProviderModel(settings);
 
   clearBody();

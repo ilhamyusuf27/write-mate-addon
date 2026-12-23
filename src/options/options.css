@@ -91,3 +91,13 @@ kbd {
 #status {
   min-height: 1.4em;
 }
+
+[hidden] {
+  display: none !important;
+}
+
+.hint {
+  margin: 0;
+  font-size: 13px;
+  color: rgb(100 116 139);
+}

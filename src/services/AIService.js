@@ -1,6 +1,9 @@
 import { OpenAIProvider } from '../providers/OpenAIProvider.js';
 import { OpenRouterProvider } from '../providers/OpenRouterProvider.js';
 import { SumoPodProvider } from '../providers/SumoPodProvider.js';
+import { AnthropicProvider } from '../providers/AnthropicProvider.js';
+import { OpenAICompatibleProvider } from '../providers/OpenAICompatibleProvider.js';
+import { getCustomPreset } from '../providers/presets.js';
 import { ACTIONS, buildPrompt } from './PromptBuilder.js';
 
 const keyOption = 'api' + 'Key';
@@ -22,6 +25,23 @@ export function createAIProvider(settings, options = {}) {
         model: settings.sumopodModel,
         fetchImpl,
       });
+    case 'anthropic':
+      return new AnthropicProvider({
+        [keyOption]: settings.anthropicToken,
+        model: settings.anthropicModel,
+        fetchImpl,
+      });
+    case 'custom': {
+      const preset = getCustomPreset(settings.customPreset);
+      return new OpenAICompatibleProvider({
+        [keyOption]: settings.customToken,
+        baseUrl: settings.customBaseUrl,
+        model: settings.customModel,
+        name: preset.id === 'other' ? 'your custom provider' : preset.label,
+        keyRequired: preset.keyRequired,
+        fetchImpl,
+      });
+    }
     case 'openai':
       return new OpenAIProvider({
         [keyOption]: settings.openaiToken,
