@@ -16,5 +16,7 @@ assert.ok(
   manifest.web_accessible_resources?.some((entry) => entry.resources.includes('src/shared/prompts.js')),
   'shared prompt module must be web accessible for content imports'
 );
+assert.ok(manifest.background?.service_worker, 'background.service_worker is required for Chromium');
+assert.ok(manifest.background?.scripts?.includes(manifest.background.service_worker), 'background.scripts is required for Firefox and must match service_worker');
 
 console.log('manifest ok');

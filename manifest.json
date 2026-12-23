@@ -10,6 +10,7 @@
   "permissions": ["activeTab", "storage", "scripting", "clipboardWrite"],
   "host_permissions": ["https://api.openai.com/*", "https://openrouter.ai/*"],
   "background": {
+    "service_worker": "src/background.js",
     "scripts": ["src/background.js"],
     "type": "module"
   },

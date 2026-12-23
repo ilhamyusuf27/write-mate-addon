@@ -4,7 +4,7 @@
   <img src="icons/logo.png" alt="WriteMate logo" width="128" height="128">
 </p>
 
-WriteMate is a Firefox Manifest V3 writing assistant extension. It shows a small floating button beside editable fields and fixes writing in-place with one click.
+WriteMate is a Manifest V3 writing assistant extension for Firefox and Chromium-based browsers (Chrome, Edge, Brave, Opera, Vivaldi). It shows a small floating button beside editable fields and fixes writing in-place with one click.
 
 ## Current UX
 
@@ -78,7 +78,7 @@ Provider code lives in:
 
 ## Extension popup
 
-Clicking the Firefox toolbar icon opens the WriteMate popup. It shows:
+Clicking the toolbar icon opens the WriteMate popup. It shows:
 
 - connection status
 - selected provider
@@ -167,6 +167,16 @@ npm run verify
 5. Choose a provider and enter an API key if onboarding appears.
 6. Focus a textarea, text input, or supported rich text editor on a normal web page.
 7. Click the floating WriteMate button to fix text in one click.
+
+## Load in Chrome / Edge / other Chromium browsers
+
+1. Run `npm run build:chrome`. This writes a Chromium-ready copy to `dist/chrome` without the Firefox-only manifest keys.
+2. Open `chrome://extensions` (or `edge://extensions`, `brave://extensions`).
+3. Turn on **Developer mode**.
+4. Click **Load unpacked** and select the `dist/chrome` folder.
+5. Pin WriteMate from the extensions menu and set up a provider as above.
+
+You can also load the project root directly. It works, but Chromium will list warnings for the Firefox-only keys (`browser_specific_settings`, `background.scripts`).
 
 ## Notes
 
