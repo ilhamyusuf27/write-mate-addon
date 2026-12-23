@@ -57,20 +57,53 @@
   white-space: nowrap;
 }
 
-.writemate-arrow {
-  border-left: 1px solid rgb(255 255 255 / 28%);
-  padding-left: 5px;
+.writemate-arrow,
+.writemate-close {
+  position: relative;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  box-sizing: content-box;
+  width: 14px;
+  height: 18px;
+  padding-left: 6px;
+}
+
+/* Divider: same height for both, centered on the button. */
+.writemate-arrow::before,
+.writemate-close::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 3px;
+  bottom: 3px;
+  width: 1px;
+  background: rgb(255 255 255 / 30%);
+}
+
+/* Chevron. */
+.writemate-arrow::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-right: 1.75px solid currentColor;
+  border-bottom: 1.75px solid currentColor;
+  transform: translateY(-1.5px) rotate(45deg);
+}
+
+/* ×: a plus sign turned 45 degrees. */
+.writemate-close::after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  background:
+    linear-gradient(currentColor, currentColor) center / 100% 1.75px no-repeat,
+    linear-gradient(currentColor, currentColor) center / 1.75px 100% no-repeat;
+  transform: rotate(45deg);
 }
 
 .writemate-close {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-left: 1px solid rgb(255 255 255 / 28%);
-  padding-left: 5px;
-  font-size: 15px;
-  line-height: 1;
   opacity: 0.86;
 }
 

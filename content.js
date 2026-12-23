@@ -231,12 +231,10 @@
       const arrow = document.createElement("span");
       arrow.className = "writemate-arrow";
       arrow.setAttribute("aria-hidden", "true");
-      arrow.textContent = "\u2304";
       this.element.append(arrow);
       const close = document.createElement("span");
       close.className = "writemate-close";
       close.setAttribute("aria-hidden", "true");
-      close.textContent = "\xD7";
       this.element.append(close);
       this.element.addEventListener("mousedown", (event) => event.preventDefault());
       this.element.addEventListener("click", (event) => {

@@ -35,13 +35,12 @@ export class FloatingButton {
     const arrow = document.createElement('span');
     arrow.className = 'writemate-arrow';
     arrow.setAttribute('aria-hidden', 'true');
-    arrow.textContent = '⌄';
+    // The chevron and the × are drawn in content.css, so they center the same in every font.
     this.element.append(arrow);
 
     const close = document.createElement('span');
     close.className = 'writemate-close';
     close.setAttribute('aria-hidden', 'true');
-    close.textContent = '×';
     this.element.append(close);
 
     this.element.addEventListener('mousedown', (event) => event.preventDefault());
